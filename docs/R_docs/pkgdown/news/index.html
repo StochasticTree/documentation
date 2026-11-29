@@ -48,6 +48,8 @@
 </li>
 <li>Fix cumulative residual and cached-prediction corruption in <code>UpdateResidualEntireForest</code> (and duplicate initial residual subtraction in R <code><a href="../reference/bcf.html">bcf()</a></code>), which caused unstandardized (<code>standardize = FALSE</code>) models with nonzero outcome means to diverge <a href="https://github.com/StochasticTree/stochtree/issues/437" class="external-link">#437</a>
 </li>
+<li>Cast treatment (<code>Z_train</code>, <code>Z_test</code>, <code>Z</code>) and propensity arrays to <code>float64</code> in Python <code>BCFModel</code>, fixing boolean matrix multiplication in the <code>tau_0</code> update when <code>Z_train</code> has <code>bool</code> dtype <a href="https://github.com/StochasticTree/stochtree/issues/436" class="external-link">#436</a>
+</li>
 </ul><p>Fixes in <a href="https://github.com/StochasticTree/stochtree/pull/425" class="external-link">#425</a>, <a href="https://github.com/StochasticTree/stochtree/pull/426" class="external-link">#426</a>, and <a href="https://github.com/StochasticTree/stochtree/pull/428" class="external-link">#428</a> change sampler output, as does <a href="https://github.com/StochasticTree/stochtree/pull/427" class="external-link">#427</a> for covariates with missing values, so results for a given random seed will differ from previous versions.</p>
 </div>
 <div class="section level3">
