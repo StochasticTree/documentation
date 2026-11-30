@@ -50,6 +50,10 @@
 </li>
 <li>Cast treatment (<code>Z_train</code>, <code>Z_test</code>, <code>Z</code>) and propensity arrays to <code>float64</code> in Python <code>BCFModel</code>, fixing boolean matrix multiplication in the <code>tau_0</code> update when <code>Z_train</code> has <code>bool</code> dtype <a href="https://github.com/StochasticTree/stochtree/issues/436" class="external-link">#436</a>
 </li>
+<li>Fix observation ordering in Python <code>BARTModel.sample_posterior_predictive</code> for binary outcomes (<code>probit</code> and <code>cloglog</code>) when <code>num_draws_per_sample &gt; 1</code>, using <code>np.repeat</code> instead of <code>np.tile</code> so reshaped <code>(n, num_samples, num_draws_per_sample)</code> draws align with each observation <a href="https://github.com/StochasticTree/stochtree/issues/435" class="external-link">#435</a>
+</li>
+<li>Remove the deprecated <code>probit_outcome_model</code> flag from <code>general_params</code> (raising an error directing users to <code>OutcomeModel(outcome = 'binary', link = 'probit')</code>), update Python <code>BARTModel</code> and <code>BCFModel</code> string/summary methods to inspect <code>outcome_model</code>, and preserve backward-compatible deserialization of legacy JSON models containing <code>probit_outcome_model</code> <a href="https://github.com/StochasticTree/stochtree/issues/434" class="external-link">#434</a>
+</li>
 </ul><p>Fixes in <a href="https://github.com/StochasticTree/stochtree/pull/425" class="external-link">#425</a>, <a href="https://github.com/StochasticTree/stochtree/pull/426" class="external-link">#426</a>, and <a href="https://github.com/StochasticTree/stochtree/pull/428" class="external-link">#428</a> change sampler output, as does <a href="https://github.com/StochasticTree/stochtree/pull/427" class="external-link">#427</a> for covariates with missing values, so results for a given random seed will differ from previous versions.</p>
 </div>
 <div class="section level3">
