@@ -172,6 +172,16 @@ For a thorough overview of the cloglog model, we refer users to [the cloglog vig
 
 (And the same can be done for binary outcomes, by specifying `outcome='binary'`.)
 
+## Observation Weights
+
+For continuous and binary probit outcomes, `stochtree::bart()` and `BARTModel.sample()` accept an optional vector of non-negative precision weights $w = (w_1, \dots, w_n)$ via `observation_weights`. Under a continuous Gaussian outcome model, each observation's error variance is scaled inversely by $w_i$:
+
+$$
+y_i \mid X_i = x_i \sim \mathcal{N}\left(f(x_i), \frac{\sigma^2}{w_i}\right),
+$$
+
+while under a probit link the latent utility noise variance is $1 / w_i$ (with $w_i = 0$ contributing zero precision, enabling holdout masking and prior predictive sampling). See the [observation weights vignette](../vignettes/observation-weights.qmd) for details on how weights interact with variance and leaf-scale priors and when relative/survey weights should be normalized to mean 1.
+
 # Sampler
 
 ## MCMC
