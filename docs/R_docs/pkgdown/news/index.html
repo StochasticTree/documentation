@@ -62,6 +62,8 @@
 </li>
 <li>Fix <code>keep_vars</code> and <code>drop_vars</code> handling across Python <code>BARTModel</code> and <code>BCFModel</code> (supporting lists and 1D NumPy arrays of column names or indices across all forests) and copy per-forest <code>variable_weights</code> arrays so masks do not leak between forests or mutate caller inputs <a href="https://github.com/StochasticTree/stochtree/issues/448" class="external-link">#448</a>
 </li>
+<li>Rescale fixed <code>sigma2_init</code> by <code>y_std^2</code> (<code>outcome_scale^2</code> in R) in <code>sample_posterior_predictive</code> / <code>sampleBARTPosteriorPredictive</code> / <code>sampleBCFPosteriorPredictive</code> when <code>sample_sigma2_global = FALSE</code> without a variance forest <a href="https://github.com/StochasticTree/stochtree/issues/451" class="external-link">#451</a>
+</li>
 </ul><p>Fixes in <a href="https://github.com/StochasticTree/stochtree/pull/425" class="external-link">#425</a>, <a href="https://github.com/StochasticTree/stochtree/pull/426" class="external-link">#426</a>, <a href="https://github.com/StochasticTree/stochtree/pull/428" class="external-link">#428</a>, and <a href="https://github.com/StochasticTree/stochtree/issues/429" class="external-link">#429</a> change sampler output, as does <a href="https://github.com/StochasticTree/stochtree/pull/427" class="external-link">#427</a> for covariates with missing values, so results for a given random seed will differ from previous versions.</p>
 </div>
 <div class="section level3">
