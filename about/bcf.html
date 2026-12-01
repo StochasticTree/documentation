@@ -65,7 +65,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-3b63789b54881a8be0fbe5b6efedc783.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-d3817ce5af75c30a460cde8cf6841180.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -261,6 +261,7 @@ window.Quarto = {
   <li><a href="#forest-based-heteroskedasticity" id="toc-forest-based-heteroskedasticity" class="nav-link" data-scroll-target="#forest-based-heteroskedasticity">Forest-based Heteroskedasticity</a></li>
   <li><a href="#additive-random-effects" id="toc-additive-random-effects" class="nav-link" data-scroll-target="#additive-random-effects">Additive Random Effects</a></li>
   <li><a href="#binary-outcomes-with-a-probit-link" id="toc-binary-outcomes-with-a-probit-link" class="nav-link" data-scroll-target="#binary-outcomes-with-a-probit-link">Binary Outcomes with a Probit Link</a></li>
+  <li><a href="#observation-weights" id="toc-observation-weights" class="nav-link" data-scroll-target="#observation-weights">Observation Weights</a></li>
   </ul></li>
   <li><a href="#sampler" id="toc-sampler" class="nav-link" data-scroll-target="#sampler">Sampler</a>
   <ul class="collapse">
@@ -516,6 +517,14 @@ f_0 &amp;\sim \text{BART}(\alpha_0, \beta_0, m_0) \\
 <li>Python: <code>"outcome_model": OutcomeModel(outcome='binary', link='probit')</code></li>
 </ul>
 <p>One added complication for probit models in the BCF setting is calibrating the leaf prior scale for the <span class="math inline">\(f_0\)</span> and <span class="math inline">\(\tau\)</span> forests. We calibrate the <span class="math inline">\(\tau\)</span> leaf scale in part by specifying a <span class="math inline">\(\Delta_{max}\)</span> parameter – the maximum plausible distributional treatment effect <span class="math inline">\(p(Y(1) = 1 \mid X=x) - p(Y(0) = 1 \mid X=x)\)</span>. This is bound between 0 and 1 and is set to 0.9 by default in <code>stochtree</code>, though users can override the default by setting <code>delta_max</code> in the <code>treatment_effect_forest_params</code> list / dictionary.</p>
+</section>
+<section id="observation-weights" class="level2">
+<h2 class="anchored" data-anchor-id="observation-weights">Observation Weights</h2>
+<p>For continuous and binary probit outcomes, <code>stochtree::bcf()</code> and <code>BCFModel.sample()</code> accept an optional vector of non-negative precision weights <span class="math inline">\(w = (w_1, \dots, w_n)\)</span> via <code>observation_weights</code>. Under a continuous Gaussian outcome model, observation <span class="math inline">\(i\)</span> is modeled as</p>
+<p><span class="math display">\[
+y_i \mid X_i = x_i, Z_i = z_i \sim \mathcal{N}\left(f_0(x_i) + \tau(x_i) z_i, \frac{\sigma^2}{w_i}\right),
+\]</span></p>
+<p>propagating precision weights across both the prognostic (<span class="math inline">\(f_0\)</span>) and treatment effect (<span class="math inline">\(\tau\)</span>) forests as well as <span class="math inline">\(\sigma^2\)</span>, random effects, parametric <span class="math inline">\(\tau_0\)</span>, adaptive coding, and probit latent updates. See the <a href="../vignettes/observation-weights.html">observation weights vignette</a> for details on prior calibration, survey-weight normalization, and <span class="math inline">\(w_i = 0\)</span> prior sampling.</p>
 </section>
 </section>
 <section id="sampler" class="level1">

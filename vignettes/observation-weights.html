@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Observation Weights and Prior Interactions – StochTree</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-d3817ce5af75c30a460cde8cf6841180.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../assets/api.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">StochTree</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../getting-started.html"> 
+<span class="menu-text">Getting Started</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-about" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">About</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-about">    
+        <li>
+    <a class="dropdown-item" href="../about/index.html">
+ <span class="dropdown-text">Overview</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../about/trees.html">
+ <span class="dropdown-text">Stochastic Tree Ensembles</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../about/bart.html">
+ <span class="dropdown-text">BART</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../about/bcf.html">
+ <span class="dropdown-text">BCF</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../docs/R_docs/pkgdown/index.html"> 
+<span class="menu-text">R Package</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../python-api/reference/index.html"> 
+<span class="menu-text">Python API</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../docs/cpp_docs/doxygen/index.html"> 
+<span class="menu-text">C++ API</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../vignettes/index.html" aria-current="page"> 
+<span class="menu-text">Vignettes</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-development" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Development</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-development">    
+        <li>
+    <a class="dropdown-item" href="../development/index.html">
+ <span class="dropdown-text">Overview</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../development/contributing.html">
+ <span class="dropdown-text">Contributing</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../development/new-models.html">
+ <span class="dropdown-text">Adding New Models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../development/changelog.html">
+ <span class="dropdown-text">Changelog</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../development/roadmap.html">
+ <span class="dropdown-text">Roadmap</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-version-latest" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Version: latest</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-version-latest">    
+        <li>
+    <a class="dropdown-item" href="https://stochtree.ai/">
+ <span class="dropdown-text">latest</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://stochtree.ai/v/rc-0.5.0/">
+ <span class="dropdown-text">rc-0.5.0</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../vignettes/prediction.html">Practical Topics</a></li><li class="breadcrumb-item"><a href="../vignettes/observation-weights.html">Observation Weights and Prior Interactions</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">StochTree Vignettes</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Core Models</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/bart.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian Additive Regression Trees for Supervised Learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/bcf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bayesian Causal Forests for Treatment Effect Estimation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/probit.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Probit BART for Binary Outcomes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/heteroskedastic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">BART with a Forest-based Variance Model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/ordinal-outcome.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">BART with the Complementary Log-Log Link for Ordinal Outcomes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/multivariate-bcf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">BCF with Vector-valued Treatments</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Practical Topics</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Model Prediction and Parameter Extraction</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/calibration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibrating StochTree Model Parameters</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/serialization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Saving and Loading Fitted Models</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/multi-chain.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Running and Combining Multiple MCMC Chains</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/tree-inspection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Examining Individual Trees in a Fitted Ensemble</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/summary-plotting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Posterior Summary and Visualization Utilities</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/prior-calibration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibrating Leaf Node Scale Parameter Priors</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/observation-weights.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Observation Weights and Prior Interactions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/sklearn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Using Stochtree via Sklearn-Compatible Estimators in Python</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Low-Level Interface</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/custom-sampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Building a Custom Gibbs Sampler with Stochtree Primitives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/ensemble-kernel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Using Shared Leaf Membership as a Kernel</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Advanced Methods</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/targeted-smoothing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Targeted Smooth BART Approximation via Leaf Regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/rdd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regression Discontinuity Design (RDD) with StochTree</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/iv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Instrumental Variables (IV) with StochTree</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#statistical-meaning-of-observation_weights" id="toc-statistical-meaning-of-observation_weights" class="nav-link active" data-scroll-target="#statistical-meaning-of-observation_weights">Statistical Meaning of <code>observation_weights</code></a>
+  <ul class="collapse">
+  <li><a href="#continuous-outcomes-gaussian-likelihood" id="toc-continuous-outcomes-gaussian-likelihood" class="nav-link" data-scroll-target="#continuous-outcomes-gaussian-likelihood">Continuous Outcomes (Gaussian Likelihood)</a></li>
+  <li><a href="#binary-outcomes-probit-link" id="toc-binary-outcomes-probit-link" class="nav-link" data-scroll-target="#binary-outcomes-probit-link">Binary Outcomes (Probit Link)</a></li>
+  </ul></li>
+  <li><a href="#how-weights-interact-with-priors-and-when-to-normalize" id="toc-how-weights-interact-with-priors-and-when-to-normalize" class="nav-link" data-scroll-target="#how-weights-interact-with-priors-and-when-to-normalize">How Weights Interact With Priors (and When to Normalize)</a>
+  <ul class="collapse">
+  <li><a href="#standardization-and-default-hyperparameters" id="toc-standardization-and-default-hyperparameters" class="nav-link" data-scroll-target="#standardization-and-default-hyperparameters">Standardization and Default Hyperparameters</a></li>
+  </ul></li>
+  <li><a href="#zero-weights-w_i-0-and-prior-predictive-sampling" id="toc-zero-weights-w_i-0-and-prior-predictive-sampling" class="nav-link" data-scroll-target="#zero-weights-w_i-0-and-prior-predictive-sampling">Zero Weights (<code>w_i = 0</code>) and Prior Predictive Sampling</a>
+  <ul class="collapse">
+  <li><a href="#partial-zero-weights-holdout-masking" id="toc-partial-zero-weights-holdout-masking" class="nav-link" data-scroll-target="#partial-zero-weights-holdout-masking">Partial Zero Weights (Holdout Masking)</a></li>
+  <li><a href="#all-zero-weights-prior-sampling-mode" id="toc-all-zero-weights-prior-sampling-mode" class="nav-link" data-scroll-target="#all-zero-weights-prior-sampling-mode">All-Zero Weights (Prior Sampling Mode)</a></li>
+  </ul></li>
+  <li><a href="#compatibility-summary-low-level-api-note" id="toc-compatibility-summary-low-level-api-note" class="nav-link" data-scroll-target="#compatibility-summary-low-level-api-note">Compatibility Summary &amp; Low-Level API Note</a></li>
+  <li><a href="#worked-examples" id="toc-worked-examples" class="nav-link" data-scroll-target="#worked-examples">Worked Examples</a>
+  <ul class="collapse">
+  <li><a href="#example-1-cell-averaged-heteroskedastic-data-calibrated-priors" id="toc-example-1-cell-averaged-heteroskedastic-data-calibrated-priors" class="nav-link" data-scroll-target="#example-1-cell-averaged-heteroskedastic-data-calibrated-priors">Example 1: Cell-Averaged Heteroskedastic Data &amp; Calibrated Priors</a></li>
+  <li><a href="#example-2-sampling-from-the-bart-prior-observation_weights-0" id="toc-example-2-sampling-from-the-bart-prior-observation_weights-0" class="nav-link" data-scroll-target="#example-2-sampling-from-the-bart-prior-observation_weights-0">Example 2: Sampling From the BART Prior (<code>observation_weights = 0</code>)</a></li>
+  </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/StochasticTree/stochtree/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../vignettes/prediction.html">Practical Topics</a></li><li class="breadcrumb-item"><a href="../vignettes/observation-weights.html">Observation Weights and Prior Interactions</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Observation Weights and Prior Interactions</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Both <code>bart()</code> / <code>BARTModel</code> and <code>bcf()</code> / <code>BCFModel</code> accept an optional vector of non-negative <code>observation_weights</code> <span class="math inline">\(w = (w_1, \dots, w_n)\)</span> on the training data. Because Bayesian tree ensembles regularize splits, leaf parameters, and error variances jointly through priors, observation weights interact with the model in subtler ways than in ordinary weighted least squares.</p>
+<p>This vignette explains:</p>
+<ol type="1">
+<li><strong>What <code>observation_weights</code> mean statistically</strong> (and how they differ from duplicating rows).</li>
+<li><strong>How weights interact with priors</strong> on <span class="math inline">\(\sigma^2\)</span>, leaf scale <span class="math inline">\(\sigma_\mu^2\)</span>, and probit links — and <strong>when to normalize weights to mean <span class="math inline">\(1\)</span></strong>.</li>
+<li><strong>Zero weights (<span class="math inline">\(w_i = 0\)</span>)</strong> for holdout masking and <strong>prior predictive sampling</strong>.</li>
+<li><strong>Low-level API note</strong>: precision weights <span class="math inline">\(w_i\)</span> vs.&nbsp;C++ variance multipliers <span class="math inline">\(v_i = 1 / w_i\)</span>.</li>
+</ol>
+<section id="statistical-meaning-of-observation_weights" class="level1">
+<h1>Statistical Meaning of <code>observation_weights</code></h1>
+<section id="continuous-outcomes-gaussian-likelihood" class="level2">
+<h2 class="anchored" data-anchor-id="continuous-outcomes-gaussian-likelihood">Continuous Outcomes (Gaussian Likelihood)</h2>
+<p>For continuous outcomes (<code>OutcomeModel(outcome = "continuous", link = "identity")</code>), <code>observation_weights</code> <span class="math inline">\(w_i \ge 0\)</span> act as <strong>precision (inverse-variance) multipliers</strong> in the Gaussian likelihood:</p>
+<p><span class="math display">\[
+y_i \mid \eta_i, \sigma^2 \;\sim\; \mathcal{N}\!\left(\eta_i,\; \frac{\sigma^2}{w_i}\right), \qquad i = 1, \dots, n,
+\]</span></p>
+<p>where <span class="math inline">\(\eta_i\)</span> is the combined conditional mean (mean/prognostic/treatment forests, additive random effects, and parametric BCF terms). Up to additive constants independent of <span class="math inline">\((\eta, \sigma^2)\)</span>, observation <span class="math inline">\(i\)</span> contributes to the log-likelihood as:</p>
+<p><span class="math display">\[
+\ell_i(\eta_i, \sigma^2) \;=\; -\frac{\mathbb{I}(w_i &gt; 0)}{2}\log(\sigma^2) \;-\; \frac{w_i\,(y_i - \eta_i)^2}{2\sigma^2}.
+\]</span></p>
+<ul>
+<li><strong>Larger <span class="math inline">\(w_i\)</span> <span class="math inline">\(\implies\)</span> smaller noise variance <span class="math inline">\(\sigma^2 / w_i\)</span></strong> (higher precision, stronger pull on tree splits, leaf means, random effects, and BCF treatment parameters).</li>
+<li><strong><span class="math inline">\(w_i = 1\)</span> for all <span class="math inline">\(i\)</span></strong> reproduces unweighted BART/BCF identically.</li>
+<li><strong><span class="math inline">\(w_i = 0\)</span></strong> assigns infinite noise variance (zero precision), so observation <span class="math inline">\(i\)</span> contributes nothing to the likelihood.</li>
+</ul>
+<p>Common use cases include:</p>
+<ul>
+<li><strong>Cell-averaged / grouped outcomes</strong>: If <span class="math inline">\(y_i\)</span> is the average of <span class="math inline">\(n_i\)</span> independent micro-observations with common variance <span class="math inline">\(\sigma^2\)</span>, then <span class="math inline">\(\operatorname{Var}(y_i \mid \eta_i) = \sigma^2 / n_i\)</span>, so <span class="math inline">\(w_i = n_i\)</span> is exact.</li>
+<li><strong>Known relative heteroskedasticity</strong>: If observation <span class="math inline">\(i\)</span> has known relative error variance <span class="math inline">\(s_i^2\)</span>, set <span class="math inline">\(w_i = 1 / s_i^2\)</span>.</li>
+<li><strong>Survey / inverse-probability weights</strong>: Pseudo-likelihood case weights (see normalization rules below).</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Precision weights (<span class="math inline">\(w_i = k\)</span>) vs.&nbsp;duplicating row <span class="math inline">\(i\)</span> <span class="math inline">\(k\)</span> times
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>While both multiply <span class="math inline">\((y_i - \eta_i)^2\)</span> by <span class="math inline">\(k\)</span> in the Gaussian exponent, they differ in three ways:</p>
+<ol type="1">
+<li><strong>Error variance degrees of freedom</strong>: Duplicating a row <span class="math inline">\(k\)</span> times increases the sample count by <span class="math inline">\(k\)</span> (adding <span class="math inline">\(k / 2\)</span> to the inverse-gamma shape of <span class="math inline">\(\sigma^2\)</span>). Setting <span class="math inline">\(w_i = k\)</span> represents <strong>one</strong> higher-precision observation (adding <span class="math inline">\(1 / 2\)</span> to the shape of <span class="math inline">\(\sigma^2\)</span>).</li>
+<li><strong>Tree structural rules</strong>: <code>min_samples_leaf</code> counts the number of <strong>rows</strong> in a leaf, not <span class="math inline">\(\sum_{i \in \ell} w_i\)</span>, and candidate split cutpoints depend on the rows of <code>X_train</code>.</li>
+<li><strong>Outcome standardization</strong>: <code>y_bar</code> and <code>y_std</code> (when <code>standardize = TRUE</code>) are computed across the unweighted rows of <code>y_train</code>.</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="binary-outcomes-probit-link" class="level2">
+<h2 class="anchored" data-anchor-id="binary-outcomes-probit-link">Binary Outcomes (Probit Link)</h2>
+<p>For binary probit models (<code>OutcomeModel(outcome = "binary", link = "probit")</code>), global <span class="math inline">\(\sigma^2 \equiv 1\)</span> is fixed for identifiability, and <code>observation_weights</code> scale the variance of the <span class="citation" data-cites="albert1993bayesian">Albert and Chib (<a href="#ref-albert1993bayesian" role="doc-biblioref">1993</a>)</span> latent normal utility <span class="math inline">\(z_i\)</span>:</p>
+<p><span class="math display">\[
+z_i = \eta_i + \epsilon_i, \qquad \epsilon_i \;\sim\; \mathcal{N}\!\left(0,\; \frac{1}{w_i}\right), \qquad y_i = \mathbb{I}(z_i &gt; 0).
+\]</span></p>
+<p>Marginalizing out <span class="math inline">\(z_i\)</span>, a weighted training observation has response probability <span class="math inline">\(\Pr(y_i = 1 \mid \eta_i, w_i) = \Phi(\sqrt{w_i}\,\eta_i)\)</span> (a heteroskedastic probit model, rather than a frequency-weighted log-likelihood <span class="math inline">\(w_i \log \Phi(\eta_i)\)</span>). At prediction time on new data, predicting on the probability scale evaluates the baseline link <span class="math inline">\(\Phi(\eta(x))\)</span>.</p>
+</section>
+</section>
+<section id="how-weights-interact-with-priors-and-when-to-normalize" class="level1">
+<h1>How Weights Interact With Priors (and When to Normalize)</h1>
+<p>In <code>stochtree</code>, constant-leaf trees place an independent normal prior on each leaf parameter:</p>
+<p><span class="math display">\[
+\mu_\ell \;\sim\; \mathcal{N}(0, \sigma_\mu^2), \qquad \sigma^2 \;\sim\; \text{IG}(a, b).
+\]</span></p>
+<p>Notice that <span class="math inline">\(\sigma_\mu^2\)</span> is <strong>not</strong> multiplied by <span class="math inline">\(\sigma^2\)</span> in the prior. In leaf <span class="math inline">\(\ell\)</span> with partial residuals <span class="math inline">\(r_i\)</span>, let <span class="math inline">\(S_{w,\ell} = \sum_{i \in \ell} w_i\)</span> and <span class="math inline">\(S_{rw,\ell} = \sum_{i \in \ell} w_i r_i\)</span>. Both the leaf posterior shrinkage and the split marginal likelihood penalty depend on the <strong>effective leaf precision ratio</strong>:</p>
+<p><span class="math display">\[
+\Lambda_\ell \;=\; \frac{\sigma_\mu^2}{\sigma^2}\,S_{w,\ell} \;=\; \sigma_\mu^2 \sum_{i \in \ell} \frac{w_i}{\sigma^2},
+\]</span></p>
+<p>via:</p>
+<p><span class="math display">\[
+\mu_\ell \mid - \;\sim\; \mathcal{N}\!\left(\frac{\Lambda_\ell}{1 + \Lambda_\ell}\,\frac{S_{rw,\ell}}{S_{w,\ell}},\; \frac{\sigma_\mu^2}{1 + \Lambda_\ell}\right),
+\]</span></p>
+<p><span class="math display">\[
+\log p(r_\ell \mid T, \sigma^2, \sigma_\mu^2) \;=\; \text{const} - \frac{1}{2}\log(1 + \Lambda_\ell) + \frac{\sigma_\mu^2\, S_{rw,\ell}^2}{2\sigma^2\left(\sigma^2 + \sigma_\mu^2 S_{w,\ell}\right)}.
+\]</span></p>
+<p>Meanwhile, letting <span class="math inline">\(I_+ = \{i : w_i &gt; 0\}\)</span> and <span class="math inline">\(n_+ = |I_+|\)</span>, the full conditional for <span class="math inline">\(\sigma^2\)</span> is:</p>
+<p><span class="math display">\[
+\sigma^2 \mid - \;\sim\; \text{IG}\!\left(a + \frac{n_+}{2},\; b + \frac{1}{2}\sum_{i \in I_+} w_i\,(y_i - \eta_i)^2\right).
+\]</span></p>
+<p>This creates a sharp distinction when weights are multiplied by an overall constant <span class="math inline">\(c &gt; 0\)</span> (for example, raw survey weights summing to a population total <span class="math inline">\(N = 10^6\)</span> instead of sample size <span class="math inline">\(n\)</span>):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model Configuration</th>
+<th>Effect of Rescaling <span class="math inline">\(w_i \mapsto c \, w_i\)</span></th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Continuous, default Jeffreys’ prior</strong> (<code>a = 0, b = 0</code>, <code>sample_sigma2_global = TRUE</code>)</td>
+<td><strong>Scale-invariant after burn-in</strong>: <span class="math inline">\(\sum (c w_i) e_i^2\)</span> rescales <span class="math inline">\(\sigma^2\)</span> draws by <span class="math inline">\(c\)</span>, so <span class="math inline">\(w_i / \sigma^2\)</span> and <span class="math inline">\(\Lambda_\ell\)</span> stay invariant. <em>(Only iteration-0 <code>sigma2_global_init</code> / <code>sigma2_init</code> is unscaled unless specified.)</em></td>
+<td>Raw scale works (e.g., cell counts <span class="math inline">\(w_i = n_i\)</span>), though normalizing <span class="math inline">\(\bar{w}_+ = 1\)</span> keeps <span class="math inline">\(\sigma^2\)</span> interpretable on the outcome variance scale.</td>
+</tr>
+<tr class="even">
+<td><strong>Continuous, calibrated / proper <span class="math inline">\(\sigma^2\)</span> prior</strong> (<code>a &gt; 0, b &gt; 0</code>)</td>
+<td><strong>Scale-sensitive</strong>: prior scale <span class="math inline">\(b\)</span> anchors <span class="math inline">\(\sigma^2\)</span> to unit-weight residuals; large <span class="math inline">\(c\)</span> inflates <span class="math inline">\(w_i / \sigma^2\)</span> unless <span class="math inline">\(b\)</span> is also multiplied by <span class="math inline">\(c\)</span>.</td>
+<td><strong>Normalize weights to mean <span class="math inline">\(1\)</span></strong> (<span class="math inline">\(w_i \leftarrow w_i / \bar{w}_+\)</span>), or multiply <code>sigma2_global_scale</code> and <code>sigma2_global_init</code> (or <code>sigma2_init</code> in Python <code>BARTModel</code>) by <span class="math inline">\(\bar{w}_+\)</span>.</td>
+</tr>
+<tr class="odd">
+<td><strong>Continuous, fixed <span class="math inline">\(\sigma^2\)</span></strong> (<code>sample_sigma2_global = FALSE</code>)</td>
+<td><strong>Scale-sensitive</strong>: <span class="math inline">\(\sigma^2\)</span> cannot adapt, so <span class="math inline">\(c &gt; 1\)</span> directly inflates <span class="math inline">\(\Lambda_\ell\)</span> by <span class="math inline">\(c\)</span> (under-regularizing / overfitting trees).</td>
+<td>Use exact inverse-variance weights <span class="math inline">\(w_i = \sigma^2 / \operatorname{Var}(y_i)\)</span>, or normalize relative weights to mean <span class="math inline">\(1\)</span>.</td>
+</tr>
+<tr class="even">
+<td><strong>Binary Probit</strong> (<code>link = "probit"</code>)</td>
+<td><strong>Scale-sensitive</strong>: <span class="math inline">\(\sigma^2 \equiv 1\)</span> is fixed and <span class="math inline">\(\Pr(y_i = 1 \mid \eta_i, w_i) = \Phi(\sqrt{w_i}\,\eta_i)\)</span>, so <span class="math inline">\(c\)</span> rescales the link slope by <span class="math inline">\(\sqrt{c}\)</span> relative to <span class="math inline">\(\sigma_\mu^2\)</span>.</td>
+<td><strong>Normalize relative weights to mean <span class="math inline">\(1\)</span></strong> unless <span class="math inline">\(1/w_i\)</span> represents a literal latent noise variance.</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Rule of Thumb for Survey &amp; Case Weights
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If your weights express <em>relative</em> observation importance rather than known physical precision counts, normalize positive weights to mean <span class="math inline">\(1\)</span> before fitting (<code>w[w &gt; 0] &lt;- w[w &gt; 0] / mean(w[w &gt; 0])</code> in R, or <code>w[w &gt; 0] /= w[w &gt; 0].mean()</code> in Python). This ensures default <code>sigma2_global_init</code> / <code>sigma2_init</code>, calibrated <code>sigma2_global_scale</code>, fixed-<span class="math inline">\(\sigma^2\)</span> models, and probit priors all operate on their intended unit scale.</p>
+</div>
+</div>
+<section id="standardization-and-default-hyperparameters" class="level2">
+<h2 class="anchored" data-anchor-id="standardization-and-default-hyperparameters">Standardization and Default Hyperparameters</h2>
+<p>When <code>standardize = TRUE</code> (the default for continuous outcomes), <code>y_bar</code>, <code>y_std</code>, initial root values, <code>sigma2_global_init</code> (or <code>sigma2_init</code> in Python <code>BARTModel</code>), and default <code>sigma2_leaf_scale</code> are computed on <code>y_train</code> <strong>without</strong> <code>observation_weights</code>. If your data contain extreme corrupted values on rows that you mask out with <span class="math inline">\(w_i = 0\)</span>, pass explicit <code>sigma2_global_init</code> / <code>sigma2_init</code>, <code>sigma2_leaf_init</code>, and <code>sigma2_leaf_scale</code> (or set <code>standardize = FALSE</code> with explicit scales) so those masked rows do not inflate empirical prior calibration.</p>
+</section>
+</section>
+<section id="zero-weights-w_i-0-and-prior-predictive-sampling" class="level1">
+<h1>Zero Weights (<code>w_i = 0</code>) and Prior Predictive Sampling</h1>
+<section id="partial-zero-weights-holdout-masking" class="level2">
+<h2 class="anchored" data-anchor-id="partial-zero-weights-holdout-masking">Partial Zero Weights (Holdout Masking)</h2>
+<p>Setting <span class="math inline">\(w_i = 0\)</span> for a subset of training observations completely removes those observations from forest split marginal likelihoods, leaf posteriors, global variance <span class="math inline">\(\sigma^2\)</span> (both <span class="math inline">\(n_+ / 2\)</span> and the weighted sum of squared residuals), probit latent draws, additive random effects, and BCF <span class="math inline">\(\tau_0\)</span> / adaptive-coding updates, while still producing posterior predictions for those rows in <code>y_hat_train</code>.</p>
+</section>
+<section id="all-zero-weights-prior-sampling-mode" class="level2">
+<h2 class="anchored" data-anchor-id="all-zero-weights-prior-sampling-mode">All-Zero Weights (Prior Sampling Mode)</h2>
+<p>Setting <span class="math inline">\(w_i = 0\)</span> for <strong>all</strong> <span class="math inline">\(i = 1, \dots, n\)</span> zeroes out the entire log-likelihood, allowing MCMC to sample from the prior predictive distribution over <code>X_train</code> (and <code>X_test</code>). Three requirements apply:</p>
+<ol type="1">
+<li><strong>Set <code>num_gfr = 0</code></strong>: Grow-From-Root (<span class="citation" data-cites="he2023stochastic">He and Hahn (<a href="#ref-he2023stochastic" role="doc-biblioref">2023</a>)</span>) warm-start is greedy and data-dependent, so <code>stochtree</code> raises an error if all weights are zero with <code>num_gfr &gt; 0</code>.</li>
+<li><strong>Avoid the improper <span class="math inline">\(\sigma^2 \sim \text{IG}(0, 0)\)</span> default</strong>: When <span class="math inline">\(n_+ = 0\)</span>, <span class="math inline">\(\text{IG}(0, 0)\)</span> cannot be sampled. Either fix <span class="math inline">\(\sigma^2\)</span> via <code>sample_sigma2_global = FALSE</code> (setting <code>sigma2_global_init = 1.0</code> in R and Python <code>BCFModel</code>, or <code>"sigma2_init": 1.0</code> in Python <code>BARTModel</code>), or supply a proper prior (<code>sigma2_global_shape &gt; 0</code>, <code>sigma2_global_scale &gt; 0</code>). <em>(Probit models automatically fix <span class="math inline">\(\sigma^2 = 1\)</span>.)</em></li>
+<li><strong>Set <code>standardize = FALSE</code> for unscaled prior draws</strong>: Otherwise <code>y_hat</code> draws are shifted and scaled by <code>mean(y_train)</code> and <code>sd(y_train)</code>.</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Even when <span class="math inline">\(w_i = 0\)</span> everywhere, <code>X_train</code> and <code>min_samples_leaf</code> still define the <strong>admissible split space</strong>: MCMC grow proposals only split on observed covariate ranges in <code>X_train</code> that leave at least <code>min_samples_leaf</code> rows in each child node. Similarly, if <code>sample_sigma2_leaf = TRUE</code>, the leaf scale <span class="math inline">\(\sigma_\mu^2\)</span> still updates conditionally on the number of prior leaves <span class="math inline">\(L\)</span> and their squared values <span class="math inline">\(\sum_{\ell=1}^L \mu_\ell^2\)</span> via <span class="math inline">\(\text{IG}(a_\tau + L/2,\, b_\tau + \frac{1}{2}\sum_\ell \mu_\ell^2)\)</span> — exact joint prior Gibbs sampling over <span class="math inline">\((T, \mu, \sigma_\mu^2)\)</span>.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="compatibility-summary-low-level-api-note" class="level1">
+<h1>Compatibility Summary &amp; Low-Level API Note</h1>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Component / Feature</th>
+<th><code>observation_weights</code> Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean, prognostic (<span class="math inline">\(\mu\)</span>), &amp; treatment (<span class="math inline">\(\tau\)</span>) forests</td>
+<td>Weighted (constant, univariate basis, &amp; multivariate basis leaves)</td>
+</tr>
+<tr class="even">
+<td>Global error variance (<span class="math inline">\(\sigma^2\)</span>)</td>
+<td>Weighted (<span class="math inline">\(a + n_+/2\)</span>, <span class="math inline">\(b + \frac{1}{2}\sum_{i \in I_+} w_i e_i^2\)</span>)</td>
+</tr>
+<tr class="odd">
+<td>Binary probit link</td>
+<td>Weighted latent utility <span class="math inline">\(z_i \sim \mathcal{N}(\eta_i, 1/w_i)\)</span></td>
+</tr>
+<tr class="even">
+<td>Additive random effects (<code>rfx_*</code>)</td>
+<td>Weighted group (<span class="math inline">\(\xi_g\)</span>) and working (<span class="math inline">\(\alpha\)</span>) conditionals</td>
+</tr>
+<tr class="odd">
+<td>BCF linear term (<code>tau_0</code>) &amp; <code>adaptive_coding</code> (<span class="math inline">\(b_0, b_1\)</span>)</td>
+<td>Weighted conjugate Gaussian updates</td>
+</tr>
+<tr class="even">
+<td>Heteroskedastic variance forest (<code>variance_forest_params</code>: <code>num_trees &gt; 0</code>)</td>
+<td><strong>Warns</strong>: variance forests overwrite <code>var_weights_</code> dynamically</td>
+</tr>
+<tr class="odd">
+<td>Ordinal / binary <code>cloglog</code> link</td>
+<td><strong>Not supported</strong> (raises an error)</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Low-Level API Convention (<code>Dataset</code> / <code>ForestDataset</code>)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>High-level <code>bart()</code> / <code>BARTModel</code> and <code>bcf()</code> / <code>BCFModel</code> accept <strong>precision weights</strong> <span class="math inline">\(w_i\)</span> (<span class="math inline">\(\operatorname{Var}(y_i \mid -) = \sigma^2 / w_i\)</span>). In contrast, the low-level C++, R (<code>createForestDataset</code>, <code>createRandomEffectsDataset</code>), and Python (<code>Dataset.add_variance_weights</code>, <code>RandomEffectsDataset.add_variance_weights</code>) primitives store <strong>variance multipliers</strong> <span class="math inline">\(v_i = 1 / w_i\)</span> (<span class="math inline">\(\operatorname{Var}(y_i \mid -) = \sigma^2 v_i\)</span>, matching variance-forest <span class="math inline">\(\exp(s(X_i))\)</span> predictions), with <span class="math inline">\(v_i = +\infty\)</span> representing <span class="math inline">\(w_i = 0\)</span>. Invert precision weights before passing them to low-level <code>Dataset</code> objects.</p>
+</div>
+</div>
+</section>
+<section id="worked-examples" class="level1">
+<h1>Worked Examples</h1>
+<p>Load the necessary packages:</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stochtree)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> stochtree <span class="im">import</span> BARTModel, calibrate_global_error_variance</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+<section id="example-1-cell-averaged-heteroskedastic-data-calibrated-priors" class="level2">
+<h2 class="anchored" data-anchor-id="example-1-cell-averaged-heteroskedastic-data-calibrated-priors">Example 1: Cell-Averaged Heteroskedastic Data &amp; Calibrated Priors</h2>
+<p>Simulate grouped outcomes where cell sizes vary <span class="math inline">\(50\times\)</span> across observations, normalize weights to mean <span class="math inline">\(1\)</span>, and pair them with a calibrated <span class="math inline">\(\sigma^2\)</span> prior (<span class="citation" data-cites="chipman2010bart">Chipman et al. (<a href="#ref-chipman2010bart" role="doc-biblioref">2010</a>)</span>):</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">300</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="dv">4</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">runif</span>(n <span class="sc">*</span> p), <span class="at">ncol =</span> p)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>f_true <span class="ot">&lt;-</span> <span class="fu">sin</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> X[, <span class="dv">1</span>]) <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> (X[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="fl">0.5</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>sigma_true <span class="ot">&lt;-</span> <span class="fl">1.5</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>cell_counts <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">50</span>), <span class="at">size =</span> n, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> f_true <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> sigma_true <span class="sc">/</span> <span class="fu">sqrt</span>(cell_counts))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>w_norm <span class="ot">&lt;-</span> cell_counts <span class="sc">/</span> <span class="fu">mean</span>(cell_counts)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>nu <span class="ot">&lt;-</span> <span class="dv">3</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>lambda <span class="ot">&lt;-</span> <span class="fu">calibrateInverseGammaErrorVariance</span>(y, X, <span class="at">nu =</span> nu)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>fit_unweighted <span class="ot">&lt;-</span> <span class="fu">bart</span>(</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">X_train =</span> X, <span class="at">y_train =</span> y,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">num_gfr =</span> <span class="dv">5</span>, <span class="at">num_burnin =</span> <span class="dv">200</span>, <span class="at">num_mcmc =</span> <span class="dv">500</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">general_params =</span> <span class="fu">list</span>(</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">sigma2_global_shape =</span> nu <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">sigma2_global_scale =</span> (nu <span class="sc">*</span> lambda) <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">random_seed =</span> <span class="dv">101</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>fit_weighted <span class="ot">&lt;-</span> <span class="fu">bart</span>(</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">X_train =</span> X, <span class="at">y_train =</span> y,</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">observation_weights =</span> w_norm,</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">num_gfr =</span> <span class="dv">5</span>, <span class="at">num_burnin =</span> <span class="dv">200</span>, <span class="at">num_mcmc =</span> <span class="dv">500</span>,</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">general_params =</span> <span class="fu">list</span>(</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">sigma2_global_shape =</span> nu <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">sigma2_global_scale =</span> (nu <span class="sc">*</span> lambda) <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">random_seed =</span> <span class="dv">101</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>pred_unweighted <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(<span class="fu">extractParameter</span>(fit_unweighted, <span class="st">"y_hat_train"</span>))</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>pred_weighted   <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(<span class="fu">extractParameter</span>(fit_weighted, <span class="st">"y_hat_train"</span>))</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>rmse_unweighted <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((pred_unweighted <span class="sc">-</span> f_true)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>rmse_weighted   <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((pred_weighted <span class="sc">-</span> f_true)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">unweighted =</span> rmse_unweighted, <span class="at">weighted =</span> rmse_weighted), <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>unweighted   weighted 
+    0.2748     0.1621 </code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>n, p <span class="op">=</span> <span class="dv">300</span>, <span class="dv">4</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> rng.uniform(size<span class="op">=</span>(n, p))</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>f_true <span class="op">=</span> np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> X[:, <span class="dv">0</span>]) <span class="op">+</span> <span class="fl">2.0</span> <span class="op">*</span> (X[:, <span class="dv">1</span>] <span class="op">&gt;</span> <span class="fl">0.5</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>sigma_true <span class="op">=</span> <span class="fl">1.5</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>cell_counts <span class="op">=</span> rng.choice([<span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">10.0</span>, <span class="fl">50.0</span>], size<span class="op">=</span>n)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> f_true <span class="op">+</span> rng.normal(<span class="fl">0.0</span>, sigma_true <span class="op">/</span> np.sqrt(cell_counts), size<span class="op">=</span>n)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>w_norm <span class="op">=</span> cell_counts <span class="op">/</span> np.mean(cell_counts)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>nu <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>lambda_ <span class="op">=</span> calibrate_global_error_variance(X, y, nu<span class="op">=</span>nu)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>fit_unweighted <span class="op">=</span> BARTModel()</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>fit_unweighted.sample(</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    X_train<span class="op">=</span>X, y_train<span class="op">=</span>y,</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    num_gfr<span class="op">=</span><span class="dv">5</span>, num_burnin<span class="op">=</span><span class="dv">200</span>, num_mcmc<span class="op">=</span><span class="dv">500</span>,</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    general_params<span class="op">=</span>{</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">"sigma2_global_shape"</span>: nu <span class="op">/</span> <span class="dv">2</span>,</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">"sigma2_global_scale"</span>: (nu <span class="op">*</span> lambda_) <span class="op">/</span> <span class="dv">2</span>,</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">"random_seed"</span>: <span class="dv">101</span>,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>fit_weighted <span class="op">=</span> BARTModel()</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>fit_weighted.sample(</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    X_train<span class="op">=</span>X, y_train<span class="op">=</span>y,</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    observation_weights<span class="op">=</span>w_norm,</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    num_gfr<span class="op">=</span><span class="dv">5</span>, num_burnin<span class="op">=</span><span class="dv">200</span>, num_mcmc<span class="op">=</span><span class="dv">500</span>,</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    general_params<span class="op">=</span>{</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>        <span class="st">"sigma2_global_shape"</span>: nu <span class="op">/</span> <span class="dv">2</span>,</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>        <span class="st">"sigma2_global_scale"</span>: (nu <span class="op">*</span> lambda_) <span class="op">/</span> <span class="dv">2</span>,</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">"random_seed"</span>: <span class="dv">101</span>,</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>pred_unweighted <span class="op">=</span> fit_unweighted.extract_parameter(<span class="st">"y_hat_train"</span>).mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>pred_weighted <span class="op">=</span> fit_weighted.extract_parameter(<span class="st">"y_hat_train"</span>).mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>rmse_unweighted <span class="op">=</span> np.sqrt(np.mean((pred_unweighted <span class="op">-</span> f_true) <span class="op">**</span> <span class="dv">2</span>))</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>rmse_weighted <span class="op">=</span> np.sqrt(np.mean((pred_weighted <span class="op">-</span> f_true) <span class="op">**</span> <span class="dv">2</span>))</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({<span class="st">"unweighted"</span>: <span class="bu">round</span>(<span class="bu">float</span>(rmse_unweighted), <span class="dv">4</span>), <span class="st">"weighted"</span>: <span class="bu">round</span>(<span class="bu">float</span>(rmse_weighted), <span class="dv">4</span>)})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>{'unweighted': 0.2568, 'weighted': 0.1841}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="example-2-sampling-from-the-bart-prior-observation_weights-0" class="level2">
+<h2 class="anchored" data-anchor-id="example-2-sampling-from-the-bart-prior-observation_weights-0">Example 2: Sampling From the BART Prior (<code>observation_weights = 0</code>)</h2>
+<p>Pass all-zero <code>observation_weights</code> with <code>num_gfr = 0</code>, <code>standardize = FALSE</code>, and fixed <span class="math inline">\(\sigma^2\)</span> to visualize prior function draws over a 1D grid:</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>X_grid <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">length.out =</span> <span class="dv">200</span>), <span class="at">ncol =</span> <span class="dv">1</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>y_placeholder <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fl">0.0</span>, <span class="fu">nrow</span>(X_grid))</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>prior_fit <span class="ot">&lt;-</span> <span class="fu">bart</span>(</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">X_train =</span> X_grid,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">y_train =</span> y_placeholder,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">observation_weights =</span> <span class="fu">rep</span>(<span class="fl">0.0</span>, <span class="fu">nrow</span>(X_grid)),</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">num_gfr =</span> <span class="dv">0</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">num_burnin =</span> <span class="dv">200</span>,</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">num_mcmc =</span> <span class="dv">100</span>,</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">general_params =</span> <span class="fu">list</span>(</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">standardize =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">sample_sigma2_global =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">sigma2_global_init =</span> <span class="fl">1.0</span>,</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">random_seed =</span> <span class="dv">7</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean_forest_params =</span> <span class="fu">list</span>(</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">num_trees =</span> <span class="dv">50</span>,</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">sample_sigma2_leaf =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">sigma2_leaf_init =</span> <span class="fl">1.0</span> <span class="sc">/</span> <span class="dv">50</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>prior_draws <span class="ot">&lt;-</span> <span class="fu">extractParameter</span>(prior_fit, <span class="st">"y_hat_train"</span>)</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>  X_grid[, <span class="dv">1</span>], prior_draws[, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>],</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">xlab =</span> <span class="st">"x"</span>, <span class="at">ylab =</span> <span class="st">"f(x) prior draws"</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="observation-weights_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>X_grid <span class="op">=</span> np.linspace(<span class="fl">0.0</span>, <span class="fl">1.0</span>, <span class="dv">200</span>).reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>y_placeholder <span class="op">=</span> np.zeros(X_grid.shape[<span class="dv">0</span>])</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>prior_fit <span class="op">=</span> BARTModel()</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>prior_fit.sample(</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    X_train<span class="op">=</span>X_grid,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    y_train<span class="op">=</span>y_placeholder,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    observation_weights<span class="op">=</span>np.zeros(X_grid.shape[<span class="dv">0</span>]),</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    num_gfr<span class="op">=</span><span class="dv">0</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    num_burnin<span class="op">=</span><span class="dv">200</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    num_mcmc<span class="op">=</span><span class="dv">100</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    general_params<span class="op">=</span>{</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"standardize"</span>: <span class="va">False</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"sample_sigma2_global"</span>: <span class="va">False</span>,</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"sigma2_init"</span>: <span class="fl">1.0</span>,</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"random_seed"</span>: <span class="dv">7</span>,</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    mean_forest_params<span class="op">=</span>{</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">"num_trees"</span>: <span class="dv">50</span>,</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">"sample_sigma2_leaf"</span>: <span class="va">False</span>,</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">"sigma2_leaf_init"</span>: <span class="fl">1.0</span> <span class="op">/</span> <span class="dv">50</span>,</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>prior_draws <span class="op">=</span> prior_fit.extract_parameter(<span class="st">"y_hat_train"</span>)</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>):</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    plt.plot(X_grid[:, <span class="dv">0</span>], prior_draws[:, k], alpha<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"x"</span>)</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"f(x) prior draws"</span>)</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="observation-weights_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="references" class="level1">
+
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-albert1993bayesian" class="csl-entry" role="listitem">
+Albert, James H, and Siddhartha Chib. 1993. <span>“Bayesian Analysis of Binary and Polychotomous Response Data.”</span> <em>Journal of the American Statistical Association</em> 88 (422): 669–79.
+</div>
+<div id="ref-chipman2010bart" class="csl-entry" role="listitem">
+Chipman, Hugh A., Edward I. George, and Robert E. McCulloch. 2010. <span>“<span class="nocase">BART: Bayesian additive regression trees</span>.”</span> <em>The Annals of Applied Statistics</em> 4 (1): 266–98. <a href="https://doi.org/10.1214/09-AOAS285">https://doi.org/10.1214/09-AOAS285</a>.
+</div>
+<div id="ref-he2023stochastic" class="csl-entry" role="listitem">
+He, Jingyu, and P Richard Hahn. 2023. <span>“Stochastic Tree Ensembles for Regularized Nonlinear Regression.”</span> <em>Journal of the American Statistical Association</em> 118 (541): 551–70.
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/stochtree\.ai\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/StochasticTree/stochtree/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

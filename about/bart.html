@@ -65,7 +65,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-3b63789b54881a8be0fbe5b6efedc783.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-d3817ce5af75c30a460cde8cf6841180.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -260,6 +260,7 @@ window.Quarto = {
   <li><a href="#additive-random-effects" id="toc-additive-random-effects" class="nav-link" data-scroll-target="#additive-random-effects">Additive Random Effects</a></li>
   <li><a href="#binary-outcomes-with-a-probit-link" id="toc-binary-outcomes-with-a-probit-link" class="nav-link" data-scroll-target="#binary-outcomes-with-a-probit-link">Binary Outcomes with a Probit Link</a></li>
   <li><a href="#binary-ordinal-outcomes-with-a-complementary-log-log-link" id="toc-binary-ordinal-outcomes-with-a-complementary-log-log-link" class="nav-link" data-scroll-target="#binary-ordinal-outcomes-with-a-complementary-log-log-link">Binary / Ordinal Outcomes with a Complementary Log-Log Link</a></li>
+  <li><a href="#observation-weights" id="toc-observation-weights" class="nav-link" data-scroll-target="#observation-weights">Observation Weights</a></li>
   </ul></li>
   <li><a href="#sampler" id="toc-sampler" class="nav-link" data-scroll-target="#sampler">Sampler</a>
   <ul class="collapse">
@@ -527,6 +528,14 @@ f &amp;\sim \mathrm{BART}(\alpha, \beta, m),
 <li>Python: <code>"outcome_model": OutcomeModel(outcome='ordinal', link='cloglog')</code></li>
 </ul>
 <p>(And the same can be done for binary outcomes, by specifying <code>outcome='binary'</code>.)</p>
+</section>
+<section id="observation-weights" class="level2">
+<h2 class="anchored" data-anchor-id="observation-weights">Observation Weights</h2>
+<p>For continuous and binary probit outcomes, <code>stochtree::bart()</code> and <code>BARTModel.sample()</code> accept an optional vector of non-negative precision weights <span class="math inline">\(w = (w_1, \dots, w_n)\)</span> via <code>observation_weights</code>. Under a continuous Gaussian outcome model, each observation’s error variance is scaled inversely by <span class="math inline">\(w_i\)</span>:</p>
+<p><span class="math display">\[
+y_i \mid X_i = x_i \sim \mathcal{N}\left(f(x_i), \frac{\sigma^2}{w_i}\right),
+\]</span></p>
+<p>while under a probit link the latent utility noise variance is <span class="math inline">\(1 / w_i\)</span> (with <span class="math inline">\(w_i = 0\)</span> contributing zero precision, enabling holdout masking and prior predictive sampling). See the <a href="../vignettes/observation-weights.html">observation weights vignette</a> for details on how weights interact with variance and leaf-scale priors and when relative/survey weights should be normalized to mean 1.</p>
 </section>
 </section>
 <section id="sampler" class="level1">
