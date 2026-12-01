@@ -163,6 +163,16 @@ As with [BART](bart.qmd), BCF supports the probit link for binary outcomes. User
 
 One added complication for probit models in the BCF setting is calibrating the leaf prior scale for the $f_0$ and $\tau$ forests. We calibrate the $\tau$ leaf scale in part by specifying a $\Delta_{max}$ parameter -- the maximum plausible distributional treatment effect $p(Y(1) = 1 \mid X=x) - p(Y(0) = 1 \mid X=x)$. This is bound between 0 and 1 and is set to 0.9 by default in `stochtree`, though users can override the default by setting `delta_max` in the `treatment_effect_forest_params` list / dictionary.
 
+## Observation Weights
+
+For continuous and binary probit outcomes, `stochtree::bcf()` and `BCFModel.sample()` accept an optional vector of non-negative precision weights $w = (w_1, \dots, w_n)$ via `observation_weights`. Under a continuous Gaussian outcome model, observation $i$ is modeled as
+
+$$
+y_i \mid X_i = x_i, Z_i = z_i \sim \mathcal{N}\left(f_0(x_i) + \tau(x_i) z_i, \frac{\sigma^2}{w_i}\right),
+$$
+
+propagating precision weights across both the prognostic ($f_0$) and treatment effect ($\tau$) forests as well as $\sigma^2$, random effects, parametric $\tau_0$, adaptive coding, and probit latent updates. See the [observation weights vignette](../vignettes/observation-weights.qmd) for details on prior calibration, survey-weight normalization, and $w_i = 0$ prior sampling.
+
 # Sampler
 
 ## MCMC
