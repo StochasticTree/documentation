@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c991618509f3c704d90e82b003e2f61a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-3b63789b54881a8be0fbe5b6efedc783.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -75,6 +75,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../assets/api.css">
 </head>
@@ -305,8 +334,15 @@ ul.task-list li input[type="checkbox"] {
 <li>Rescale fixed <code>sigma2_init</code> by <code>y_std^2</code> (<code>outcome_scale^2</code> in R) in <code>sample_posterior_predictive</code> / <code>sampleBARTPosteriorPredictive</code> / <code>sampleBCFPosteriorPredictive</code> when <code>sample_sigma2_global = FALSE</code> without a variance forest <a href="https://github.com/StochasticTree/stochtree/issues/451">#451</a></li>
 <li>Route missing (<code>NaN</code>) covariate values to the right child in <code>Tree::DefaultChild</code> (used by <code>EvaluateTree</code> during prediction and forest tracker reconstitution) and guard <code>SplitTrueCategorical</code> against <code>NaN</code> values, matching the tree sampler and GFR feature presorting <a href="https://github.com/StochasticTree/stochtree/issues/449">#449</a></li>
 <li>Fix GFR numeric cutpoint thinning in <code>FeatureCutpointGrid::ScanNumericCutpoints</code>, which previously never closed the current bin (or any subsequent bin in the node) whenever the observation at <code>stride_length == step_size</code> was tied with the next observation <a href="https://github.com/StochasticTree/stochtree/issues/447">#447</a></li>
+<li>Fix <code>NaN</code> predictions and unbounded positive drift in binary and ordinal complementary log-log (<code>cloglog</code>) BART models by sampling truncated-exponential latent variables before each GFR and MCMC forest sweep, synchronizing full forest predictions in C++ after each tree update, hardening truncated-exponential sampling and split evaluation against underflow/overflow, fixing binary <code>previous_model_json</code> warm-starts and low-level <code>kCloglogOrdinal</code> initialization, rejecting unsupported <code>rfx</code> + <code>cloglog</code> combinations, and forwarding <code>cloglog_forest_shape</code> and <code>cloglog_forest_rate</code> by name in R <code>createForestModelConfig</code> <a href="https://github.com/StochasticTree/stochtree/issues/445">#445</a></li>
+<li>Remove multi-threaded chunking from <code>AccumulateSuffStatProposed</code>, fixing a bug where MCMC grow proposals with <code>num_threads &gt; 1</code> skipped the last <code>size % num_threads</code> observations in nodes of size <code>&gt;= 100 * num_threads</code> <a href="https://github.com/StochasticTree/stochtree/issues/459">#459</a></li>
+<li>Reject unseen random effects group labels in Python <code>BARTModel.predict</code>, <code>BCFModel.predict</code>, and <code>RandomEffectsContainer</code> (matching R <code>predict</code>), and replace mutating <code>std::map::operator[]</code> lookups with <code>const</code> bounds-checked lookups in <code>LabelMapper</code> and <code>CategorySampleTracker</code> so missing labels raise an error instead of returning index <code>0</code> and mutating serialized label maps <a href="https://github.com/StochasticTree/stochtree/issues/458">#458</a></li>
+<li>Propagate variance-forest weights <span class="math inline">\(\exp(f(x_i))\)</span> into <code>rfx_dataset_train</code> across BART and BCF (Python and R) and into BCF’s <code>tau_0</code> and adaptive coding (<code>b_0</code>, <code>b_1</code>) updates, preserve existing dataset variance weights when initializing <code>kLogLinearVariance</code> forests, run MCMC rather than GFR on Python <code>BCFModel</code>’s variance forest during MCMC iterations, and forward calibrated <code>variance_forest_shape</code> and <code>variance_forest_scale</code> in R <code>bcf()</code> <a href="https://github.com/StochasticTree/stochtree/issues/457">#457</a></li>
+<li>Fix <code>previous_model_json</code> warm-starts and multi-chain resets across BART and BCF: set <code>num_gfr = 0</code> when <code>previous_model_json</code> is supplied (Python and R), default Python <code>BCFModel</code>’s <code>previous_model_warmstart_sample_num</code> to <code>prev_num_samples - 1</code>, pass <code>is_mean_model = False</code> when restoring variance forests in Python, traverse trees parents-first in <code>FeatureUnsortedPartition::ReconstituteFromTree</code> (and clear <code>deleted_nodes_</code> in <code>Tree::Reset</code> / <code>Tree::Init</code>), reset leaf scales at the start of each cold chain (<code>num_gfr = 0</code>, <code>num_chains &gt; 1</code>) without mutating 2D <code>sigma2_leaf_init</code> arrays in Python, and update <code>forest_model_config_tau</code> rather than <code>forest_model_config_mu</code> during GFR in R <code>bcf()</code> <a href="https://github.com/StochasticTree/stochtree/issues/460">#460</a>, <a href="https://github.com/StochasticTree/stochtree/issues/461">#461</a></li>
+<li>Fix GFR cutpoint enumeration, DataFrame/data.frame covariate preprocessing, and upfront input validation across BART and BCF: compare ordered categorical cutpoint edge cases as <code>double</code> rather than <code>uint32_t</code> in <code>FeatureCutpointGrid::CalculateStridesOrderedCategorical</code> (fixing missing GFR splits on two-valued non-integer or negative covariates), default Python <code>BARTModel</code>’s <code>num_features_subsample</code> to <code>X_train_processed.shape[1]</code> rather than <code>X_train.shape[1]</code> (fixing under-sampled one-hot categorical splits in GFR and crashes when unsupported columns are dropped), fix pandas string (<code>str</code> and <code>object</code>), single-level categorical, and numeric/boolean <code>Sparse</code> column handling in <code>CovariatePreprocessor</code>, support <code>logical</code> columns and single-level <code>factor</code>/<code>character</code> columns in R preprocessing, reject NumPy prediction/test arrays when <code>CovariatePreprocessor</code> was fit on a DataFrame with categorical/string/dropped columns, and raise clear upfront errors for multi-column or constant <code>y_train</code> and missing test-set companion inputs (<code>rfx_group_ids_test</code>, <code>propensity_test</code>, <code>leaf_basis_test</code>, <code>Z_test</code>) <a href="https://github.com/StochasticTree/stochtree/issues/461">#461</a></li>
+<li>Fix binary and ordinal link-model bugs across BART and BCF: include the <code>tau_0</code> treatment intercept in probit BCF’s latent-variable draws during GFR and MCMC (Python and R), persist the caller’s minimum class label (<code>cloglog_min_label</code>) across BART cloglog models and JSON serialization so <code>predict(..., scale = "class")</code> and posterior predictive draws preserve <code>0</code>- or <code>1</code>-based training labels, reject unsupported <code>link = "cloglog"</code> in <code>BCFModel</code> and <code>bcf()</code>, and sample probit latent variables in log-probability space (<code>log_ndtr</code> / <code>ndtri_exp</code> in Python, <code>pnorm</code> / <code>qnorm(..., log.p = TRUE)</code> in R) so extreme linear predictors never round to <code>0</code> or <code>1</code> or produce infinite or wrong-sign draws <a href="https://github.com/StochasticTree/stochtree/issues/461">#461</a></li>
 </ul>
-<p>Fixes in <a href="https://github.com/StochasticTree/stochtree/pull/425">#425</a>, <a href="https://github.com/StochasticTree/stochtree/pull/426">#426</a>, <a href="https://github.com/StochasticTree/stochtree/pull/428">#428</a>, and <a href="https://github.com/StochasticTree/stochtree/issues/429">#429</a> change sampler output, as do <a href="https://github.com/StochasticTree/stochtree/pull/427">#427</a> and <a href="https://github.com/StochasticTree/stochtree/issues/449">#449</a> for covariates with missing values and <a href="https://github.com/StochasticTree/stochtree/issues/447">#447</a> for numeric covariates with tied values under GFR, so results for a given random seed will differ from previous versions.</p>
+<p>Fixes in <a href="https://github.com/StochasticTree/stochtree/pull/425">#425</a>, <a href="https://github.com/StochasticTree/stochtree/pull/426">#426</a>, <a href="https://github.com/StochasticTree/stochtree/pull/428">#428</a>, and <a href="https://github.com/StochasticTree/stochtree/issues/429">#429</a> change sampler output, as do <a href="https://github.com/StochasticTree/stochtree/pull/427">#427</a> and <a href="https://github.com/StochasticTree/stochtree/issues/449">#449</a> for covariates with missing values, <a href="https://github.com/StochasticTree/stochtree/issues/447">#447</a> for numeric covariates with tied values under GFR, <a href="https://github.com/StochasticTree/stochtree/issues/445">#445</a> for cloglog models (and R models passing non-default <code>cutpoint_grid_size</code> or <code>num_features_subsample</code> via <code>createForestModelConfig</code>), <a href="https://github.com/StochasticTree/stochtree/issues/459">#459</a> for MCMC models run with <code>num_threads &gt; 1</code>, <a href="https://github.com/StochasticTree/stochtree/issues/457">#457</a> for models fit with a variance forest, and <a href="https://github.com/StochasticTree/stochtree/issues/460">#460</a> / <a href="https://github.com/StochasticTree/stochtree/issues/461">#461</a> for models warm-started from <code>previous_model_json</code>, Python multi-chain runs with <code>num_gfr = 0</code>, R <code>bcf()</code> runs with <code>sample_sigma2_leaf = TRUE</code> on the treatment forest during GFR, Python <code>BARTModel</code> GFR runs on DataFrames with unordered categorical or string columns, GFR runs on two-valued non-integer or negative covariates, and probit BART and BCF runs, so results for a given random seed will differ from previous versions.</p>
 </section>
 <section id="documentation-and-other-maintenance" class="level2">
 <h2 class="anchored" data-anchor-id="documentation-and-other-maintenance">Documentation and Other Maintenance</h2>
