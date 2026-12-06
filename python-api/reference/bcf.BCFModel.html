@@ -789,11 +789,11 @@ t(X) &amp;\sim \text{BART}()\\
 </ul>
 <p><strong>random_effects_params keys</strong></p>
 <ul>
-<li><strong>model_spec</strong> (<em>str</em>): Specification of the random effects model. Options are <code>"custom"</code>, <code>"intercept_only"</code>, and <code>"intercept_plus_treatment"</code>. If <code>"custom"</code>, a user-provided basis must be passed through <code>rfx_basis_train</code>. If <code>"intercept_only"</code> or <code>"intercept_plus_treatment"</code>, a basis is dispatched internally and <code>rfx_basis_train</code> / <code>rfx_basis_test</code> are ignored. Default: <code>"custom"</code>.</li>
-<li><strong>working_parameter_prior_mean</strong>: Prior mean for the random effects “working parameter”. Default: <code>None</code>. Must be a 1D numpy array matching the number of random effects bases, or a scalar expanded to a vector.</li>
-<li><strong>group_parameter_prior_mean</strong>: Prior mean for the random effects “group parameters”. Default: <code>None</code>. Must be a 1D numpy array matching the number of random effects bases, or a scalar expanded to a vector.</li>
+<li><strong>model_spec</strong> (<em>str</em>): Specification of the random effects model. Options are <code>"custom"</code>, <code>"intercept_only"</code>, and <code>"intercept_plus_treatment"</code>. If <code>"custom"</code>, a user-provided basis must be passed through <code>rfx_basis_train</code>. If <code>"intercept_only"</code> or <code>"intercept_plus_treatment"</code>, a basis is dispatched internally at sampling and prediction time and <code>rfx_basis_train</code> / <code>rfx_basis_test</code> (if provided) are ignored. Default: <code>"custom"</code>.</li>
+<li><strong>working_parameter_prior_mean</strong>: Starting value for the random effects “working parameter” in the sampler (its prior mean is zero). Default: <code>None</code> (initialized at zero). Must be a 1D numpy array matching the number of random effects bases, or a scalar expanded to a vector.</li>
+<li><strong>group_parameter_prior_mean</strong>: Deprecated and ignored; the random effects “group parameters” have a zero-mean prior and are initialized at zero. Default: <code>None</code>.</li>
 <li><strong>working_parameter_prior_cov</strong>: Prior covariance matrix for the random effects “working parameter”. Default: <code>None</code>. Must be a square numpy matrix matching the number of random effects bases, or a scalar expanded to a diagonal matrix.</li>
-<li><strong>group_parameter_prior_cov</strong>: Prior covariance matrix for the random effects “group parameters”. Default: <code>None</code>. Must be a square numpy matrix matching the number of random effects bases, or a scalar expanded to a diagonal matrix.</li>
+<li><strong>group_parameter_prior_cov</strong>: Starting value for the diagonal covariance matrix of the random effects “group parameters” (whose diagonal entries are sampled under independent inverse-gamma priors controlled by <code>variance_prior_shape</code> and <code>variance_prior_scale</code>). Default: <code>None</code> (initialized to the identity matrix). Must be a diagonal square numpy matrix matching the number of random effects bases, or a scalar expanded to a diagonal matrix.</li>
 <li><strong>variance_prior_shape</strong> (<em>float</em>): Shape parameter for the inverse-gamma prior on the variance of the random effects “group parameter”. Default: <code>1</code>.</li>
 <li><strong>variance_prior_scale</strong> (<em>float</em>): Scale parameter for the inverse-gamma prior on the variance of the random effects “group parameter”. Default: <code>1</code>.</li>
 </ul>
@@ -857,7 +857,7 @@ t(X) &amp;\sim \text{BART}()\\
 <tr class="odd">
 <td>rfx_basis</td>
 <td>np.array</td>
-<td>Optional basis for “random-slope” regression in an additive random effects model. Not necessary if <code>rfx_model_spec</code> is “intercept_only” or “intercept_plus_treatment”, but if rfx_basis is provided, it will supercede the basis implied by <code>rfx_model_spec</code>.</td>
+<td>Optional basis for “random-slope” regression in an additive random effects model. Required when <code>rfx_model_spec</code> is <code>"custom"</code>; ignored if <code>rfx_model_spec</code> is <code>"intercept_only"</code> or <code>"intercept_plus_treatment"</code>.</td>
 <td><code>None</code></td>
 </tr>
 <tr class="even">
@@ -1157,7 +1157,8 @@ t(X) &amp;\sim \text{BART}()\\
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    rfx_group_ids<span class="op">=</span><span class="va">None</span>,</span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    rfx_basis<span class="op">=</span><span class="va">None</span>,</span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    num_draws_per_sample<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    random_seed<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Sample from the posterior predictive distribution for outcomes modeled by BART</p>
 <section id="parameters-4" class="level4 doc-section doc-section-parameters">
 <h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-4">Parameters</h4>
@@ -1211,6 +1212,12 @@ t(X) &amp;\sim \text{BART}()\\
 <td>num_draws_per_sample</td>
 <td>int</td>
 <td>The number of posterior predictive samples to draw for each posterior sample. Defaults to a heuristic based on the number of samples in a BCF model (i.e.&nbsp;if the BCF model has &gt;1000 draws, we use 1 draw from the likelihood per sample, otherwise we upsample to ensure intervals are based on at least 1000 posterior predictive draws).</td>
+<td><code>None</code></td>
+</tr>
+<tr class="odd">
+<td>random_seed</td>
+<td>int</td>
+<td>Optional integer seed for posterior predictive simulation. If <code>None</code> (the default), draws use the model’s internal RNG (seeded by <code>general_params['random_seed']</code> during <code>sample()</code> if specified).</td>
 <td><code>None</code></td>
 </tr>
 </tbody>

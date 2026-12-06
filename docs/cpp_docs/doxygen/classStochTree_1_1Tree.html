@@ -171,6 +171,8 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>IsLogScale</b> () con
 <tr class="memdesc:ac29274f1e35fa80167b3f1bbdbc735f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the node is root.  <br /></td></tr>
 <tr class="memitem:ad9959b8782e43a4cef47fd0c5c65f544" id="r_ad9959b8782e43a4cef47fd0c5c65f544"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9959b8782e43a4cef47fd0c5c65f544">IsDeleted</a> (std::int32_t nid) const</td></tr>
 <tr class="memdesc:ad9959b8782e43a4cef47fd0c5c65f544"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the node has been deleted.  <br /></td></tr>
+<tr class="memitem:ae13fd1d8706241c0ca90e308dc470b57" id="r_ae13fd1d8706241c0ca90e308dc470b57"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae13fd1d8706241c0ca90e308dc470b57">CheckValidNodeId</a> (std::int32_t nid) const</td></tr>
+<tr class="memdesc:ae13fd1d8706241c0ca90e308dc470b57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate that <span class="tt">nid</span> is an in-bounds, non-deleted node ID.  <br /></td></tr>
 <tr class="memitem:a9bcf52371b866aa5e36386c85e8a015b" id="r_a9bcf52371b866aa5e36386c85e8a015b"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9bcf52371b866aa5e36386c85e8a015b">LeafValue</a> (std::int32_t nid) const</td></tr>
 <tr class="memdesc:a9bcf52371b866aa5e36386c85e8a015b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get parameter value of a node (typically though not necessarily a leaf node).  <br /></td></tr>
 <tr class="memitem:a577f57d27e49fb5bfc890971168bc99f" id="r_a577f57d27e49fb5bfc890971168bc99f"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a577f57d27e49fb5bfc890971168bc99f">LeafValue</a> (std::int32_t nid, std::int32_t dim_id) const</td></tr>
@@ -767,6 +769,39 @@ template&lt;typename Func&gt; </div>
 </div><div class="memdoc">
 
 <p>Whether the node has been deleted. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">nid</td><td>ID of node being queried </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ae13fd1d8706241c0ca90e308dc470b57" name="ae13fd1d8706241c0ca90e308dc470b57"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae13fd1d8706241c0ca90e308dc470b57">&#9670;&#160;</a></span>CheckValidNodeId()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void StochTree::Tree::CheckValidNodeId </td>
+          <td>(</td>
+          <td class="paramtype">std::int32_t</td>          <td class="paramname"><span class="paramname"><em>nid</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Validate that <span class="tt">nid</span> is an in-bounds, non-deleted node ID. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">nid</td><td>ID of node being queried </td></tr>

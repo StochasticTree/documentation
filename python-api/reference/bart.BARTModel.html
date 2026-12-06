@@ -716,7 +716,7 @@ f(X) &amp;\sim \text{BART}(\cdot)\\
 <li><strong>beta</strong> (<em>float</em>): Exponent that decreases split probabilities for nodes of depth &gt; 0 in the conditional mean model. Tree split prior combines <code>alpha</code> and <code>beta</code> via <code>alpha*(1+node_depth)^-beta</code>. Defaults to <code>2</code>.</li>
 <li><strong>min_samples_leaf</strong> (<em>int</em>): Minimum allowable size of a leaf, in terms of training samples, in the conditional mean model. Defaults to <code>5</code>.</li>
 <li><strong>max_depth</strong> (<em>int</em>): Maximum depth of any tree in the ensemble in the conditional mean model. Defaults to <code>10</code>. Can be overridden with <code>-1</code> to impose no depth limit.</li>
-<li><strong>sample_sigma2_leaf</strong> (<em>bool</em>): Whether or not to update the <code>tau</code> leaf scale variance parameter based on <code>IG(sigma2_leaf_shape, sigma2_leaf_scale)</code>. Cannot currently be set to <code>True</code> if <code>leaf_basis_train</code> has more than one column. Defaults to <code>False</code>.</li>
+<li><strong>sample_sigma2_leaf</strong> (<em>bool</em>): Whether or not to update the <code>tau</code> leaf scale variance parameter based on <code>IG(sigma2_leaf_shape, sigma2_leaf_scale)</code>. Cannot currently be set to <code>True</code> if <code>leaf_basis_train</code> has more than one column. Defaults to <code>True</code>.</li>
 <li><strong>sigma2_leaf_init</strong> (<em>float</em>): Starting value of leaf node scale parameter. Calibrated internally as <code>1/num_trees</code> if not set here.</li>
 <li><strong>sigma2_leaf_shape</strong> (<em>float</em>): Shape parameter in the <code>IG(sigma2_leaf_shape, sigma2_leaf_scale)</code> leaf node parameter variance model. Defaults to <code>3</code>.</li>
 <li><strong>sigma2_leaf_scale</strong> (<em>float</em>): Scale parameter in the <code>IG(sigma2_leaf_shape, sigma2_leaf_scale)</code> leaf node parameter variance model. Calibrated internally as <code>0.5 * np.var(y_train) / num_trees</code> for continuous outcomes (<code>0.5 / num_trees</code> when <code>standardize = True</code>) and <code>1 / num_trees</code> for binary probit outcomes if not set here.</li>
@@ -741,11 +741,11 @@ f(X) &amp;\sim \text{BART}(\cdot)\\
 </ul>
 <p><strong>random_effects_params keys</strong></p>
 <ul>
-<li><strong>model_spec</strong> (<em>str</em>): Specification of the random effects model. Options are <code>"custom"</code>, <code>"intercept_only"</code>, and <code>"intercept_plus_treatment"</code>. If <code>"custom"</code>, a user-provided basis must be passed through <code>rfx_basis_train</code>. If <code>"intercept_only"</code>, a basis of all ones is dispatched internally. Default: <code>"custom"</code>. If <code>"intercept_only"</code> is set, <code>rfx_basis_train</code> and <code>rfx_basis_test</code> are ignored.</li>
-<li><strong>working_parameter_prior_mean</strong>: Prior mean for the random effects “working parameter”. Default: <code>None</code>. Must be a 1D numpy array matching the number of random effects bases, or a scalar expanded to a vector.</li>
-<li><strong>group_parameter_prior_mean</strong>: Prior mean for the random effects “group parameters”. Default: <code>None</code>. Must be a 1D numpy array matching the number of random effects bases, or a scalar expanded to a vector.</li>
+<li><strong>model_spec</strong> (<em>str</em>): Specification of the random effects model. Options are <code>"custom"</code> and <code>"intercept_only"</code>. If <code>"custom"</code>, a user-provided basis must be passed through <code>rfx_basis_train</code>. If <code>"intercept_only"</code>, a basis of all ones is dispatched internally at sampling and prediction time, and <code>rfx_basis_train</code> / <code>rfx_basis_test</code> (if provided) are ignored. Default: <code>"custom"</code>.</li>
+<li><strong>working_parameter_prior_mean</strong>: Starting value for the random effects “working parameter” in the sampler (its prior mean is zero). Default: <code>None</code> (initialized at zero). Must be a 1D numpy array matching the number of random effects bases, or a scalar expanded to a vector.</li>
+<li><strong>group_parameter_prior_mean</strong>: Deprecated and ignored; the random effects “group parameters” have a zero-mean prior and are initialized at zero. Default: <code>None</code>.</li>
 <li><strong>working_parameter_prior_cov</strong>: Prior covariance matrix for the random effects “working parameter”. Default: <code>None</code>. Must be a square numpy matrix matching the number of random effects bases, or a scalar expanded to a diagonal matrix.</li>
-<li><strong>group_parameter_prior_cov</strong>: Prior covariance matrix for the random effects “group parameters”. Default: <code>None</code>. Must be a square numpy matrix matching the number of random effects bases, or a scalar expanded to a diagonal matrix.</li>
+<li><strong>group_parameter_prior_cov</strong>: Starting value for the diagonal covariance matrix of the random effects “group parameters” (whose diagonal entries are sampled under independent inverse-gamma priors controlled by <code>variance_prior_shape</code> and <code>variance_prior_scale</code>). Default: <code>None</code> (initialized to the identity matrix). Must be a diagonal square numpy matrix matching the number of random effects bases, or a scalar expanded to a diagonal matrix.</li>
 <li><strong>variance_prior_shape</strong> (<em>float</em>): Shape parameter for the inverse-gamma prior on the variance of the random effects “group parameter”. Default: <code>1</code>.</li>
 <li><strong>variance_prior_scale</strong> (<em>float</em>): Scale parameter for the inverse-gamma prior on the variance of the random effects “group parameter”. Default: <code>1</code>.</li>
 </ul>
@@ -1080,7 +1080,8 @@ f(X) &amp;\sim \text{BART}(\cdot)\\
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    rfx_group_ids<span class="op">=</span><span class="va">None</span>,</span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    rfx_basis<span class="op">=</span><span class="va">None</span>,</span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    num_draws_per_sample<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    random_seed<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Sample from the posterior predictive distribution for outcomes modeled by BART</p>
 <section id="parameters-4" class="level4 doc-section doc-section-parameters">
 <h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-4">Parameters</h4>
@@ -1128,6 +1129,12 @@ f(X) &amp;\sim \text{BART}(\cdot)\\
 <td>num_draws_per_sample</td>
 <td>int</td>
 <td>The number of posterior predictive samples to draw for each posterior sample. Defaults to a heuristic based on the number of samples in a BART model (i.e.&nbsp;if the BART model has &gt;1000 draws, we use 1 draw from the likelihood per sample, otherwise we upsample to ensure intervals are based on at least 1000 posterior predictive draws).</td>
+<td><code>None</code></td>
+</tr>
+<tr class="even">
+<td>random_seed</td>
+<td>int</td>
+<td>Optional integer seed for posterior predictive simulation. If <code>None</code> (the default), draws use the model’s internal RNG (seeded by <code>general_params['random_seed']</code> during <code>sample()</code> if specified).</td>
 <td><code>None</code></td>
 </tr>
 </tbody>

@@ -444,9 +444,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h2>
 <table class="caption-top table">
 <colgroup>
+<col style="width: 2%">
 <col style="width: 3%">
-<col style="width: 89%">
-<col style="width: 7%">
+<col style="width: 93%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -458,8 +458,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td></td>
-<td>Numpy array with dimensions <code>num_obs</code> by <code>num_trees</code>, where <code>num_obs</code> is the number of rows in <code>covariates</code> and <code>num_trees</code> is the number of trees in the relevant forest of <code>model_object</code>.</td>
-<td></td>
+<td>np.ndarray</td>
+<td>2D integer numpy array of shape <code>(num_obs * num_trees, len(forest_inds))</code>, where <code>num_obs</code> is the number of rows in <code>covariates</code>, <code>num_trees</code> is the number of trees in each requested forest of <code>model_object</code>, and each column contains the tree-major leaf indices for one requested forest draw.</td>
 </tr>
 </tbody>
 </table>
