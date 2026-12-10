@@ -100,7 +100,7 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c991618509f3c704d90e82b003e2f61a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-3b63789b54881a8be0fbe5b6efedc783.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -638,6 +638,9 @@ window.Quarto = {
   --sklearn-color-fitted-level-1: #d4ebff;
   --sklearn-color-fitted-level-2: #b3dbfd;
   --sklearn-color-fitted-level-3: cornflowerblue;
+  /* Chosen to keep at least 3:1 contrast (WCAG 1.4.11) against every
+  background (in both light and dark themes). */
+  --sklearn-color-focus: #8f3ce0;
 }
 
 .sk-global.light {
@@ -663,15 +666,20 @@ window.Quarto = {
   padding: 0;
 }
 
-.sk-global input.sk-hidden--visually {
-  border: 0;
-  clip-path: inset(100%);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  width: 1px;
+/* The first selector is the scrollable container itself which is focusable. */
+.sk-global:focus-visible,
+.sk-global :focus-visible {
+  outline: 2px solid var(--sklearn-color-focus);
+  outline-offset: -2px;
+  border-radius: 0.25em;
+}
+
+/* Focus ring sits outside copy-paste icon.
+   The outline is repeated because notebooks sets it. We need
+   a more specific selector than the generic rule above. */
+.sk-global .copy-paste-icon:focus-visible {
+    outline: 2px solid var(--sklearn-color-focus);
+    outline-offset: 2px;
 }
 
 .sk-global div.sk-dashed-wrapped {
@@ -769,35 +777,42 @@ clickable and can be expanded/collapsed.
 }
 
 /* Toggleable label */
-.sk-global label.sk-toggleable__label {
+.sk-global summary.sk-toggleable__label {
   cursor: pointer;
-  display: flex;
+  text-align: center;
   width: 100%;
   margin-bottom: 0;
   padding: 0.5em;
   box-sizing: border-box;
-  text-align: center;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
 }
 
-.sk-global label.sk-toggleable__label .caption {
+.sk-global summary::marker {
+  color: var(--sklearn-color-icon)
+}
+
+.sk-global summary.sk-toggleable__label--no-marker {
+  list-style: none;
+}
+
+/* Lay out the label content (name + doc link) in a row next to the marker. */
+.sk-global summary.sk-toggleable__label .sk-toggleable__label-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-left: 0.5em;
+}
+
+/* Stack the estimator name/caption with flex, since they are spans.
+  <summary> only accepts phrasing content */
+.sk-global summary.sk-toggleable__label .sk-toggleable__label-name {
+  display: flex;
+  flex-direction: column;
+}
+
+.sk-global summary.sk-toggleable__label .caption {
   font-size: 0.6rem;
   font-weight: lighter;
   color: var(--sklearn-color-text-muted);
-}
-
-.sk-global label.sk-toggleable__label-arrow:before {
-  /* Arrow on the left of the label */
-  content: "▸";
-  float: left;
-  margin-right: 0.25em;
-  color: var(--sklearn-color-icon);
-}
-
-.sk-global label.sk-toggleable__label-arrow:hover:before {
-  color: var(--sklearn-color-text);
 }
 
 /* Toggleable content - dropdown */
@@ -827,65 +842,57 @@ clickable and can be expanded/collapsed.
   background-color: var(--sklearn-color-fitted-level-0);
 }
 
-.sk-global input.sk-toggleable__control:checked~div.sk-toggleable__content {
+.sk-global details[open] > div.sk-toggleable__content {
   /* Expand drop-down */
   display: block;
   width: 100%;
   overflow: visible;
 }
 
-.sk-global input.sk-toggleable__control:checked~label.sk-toggleable__label-arrow:before {
-  content: "▾";
-}
-
 /* Pipeline/ColumnTransformer-specific style */
 
-.sk-global div.sk-label input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-label details[open] > summary.sk-toggleable__label {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
-.sk-global div.sk-label.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-label.fitted details[open] > summary.sk-toggleable__label {
   background-color: var(--sklearn-color-fitted-level-2);
 }
 
 /* Estimator-specific style */
 
 /* Colorize estimator box */
-.sk-global div.sk-estimator input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-estimator details[open] > summary.sk-toggleable__label {
   /* unfitted */
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
-.sk-global div.sk-estimator.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-estimator.fitted details[open] > summary.sk-toggleable__label {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-2);
 }
 
-.sk-global div.sk-label label.sk-toggleable__label,
+/* Estimator label */
+.sk-global div.sk-label summary.sk-toggleable__label,
 .sk-global div.sk-label label {
   /* The background is the default theme color */
   color: var(--sklearn-color-text-on-default-background);
+  font-family: monospace;
+  font-weight: bold;
+  line-height: 1.2em;
 }
 
 /* On hover, darken the color of the background */
-.sk-global div.sk-label:hover label.sk-toggleable__label {
+.sk-global div.sk-label:hover summary.sk-toggleable__label {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
 /* Label box, darken color on hover, fitted */
-.sk-global div.sk-label.fitted:hover label.sk-toggleable__label.fitted {
+.sk-global div.sk-label.fitted:hover summary.sk-toggleable__label.fitted {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-fitted-level-2);
-}
-
-/* Estimator label */
-
-.sk-global div.sk-label label {
-  font-family: monospace;
-  font-weight: bold;
-  line-height: 1.2em;
 }
 
 .sk-global div.sk-label-container {
@@ -939,7 +946,7 @@ a:visited.sk-estimator-doc-link {
   text-align: center;
   /* unfitted */
   border: var(--sklearn-color-unfitted-level-3) 1pt solid;
-  color: var(--sklearn-color-unfitted-level-3);
+  color: var(--sklearn-color-text);
 }
 
 .sk-estimator-doc-link.fitted,
@@ -948,14 +955,15 @@ a:visited.sk-estimator-doc-link.fitted {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-0);
   border: var(--sklearn-color-fitted-level-3) 1pt solid;
-  color: var(--sklearn-color-fitted-level-3);
+  color: var(--sklearn-color-text);
 }
 
-/* On hover */
+/* On hover.
+   The descendant selectors are needed to outrank `a:link.sk-estimator-doc-link`
+   above, which is more specific than a bare `.sk-estimator-doc-link:hover`. */
 div.sk-estimator:hover .sk-estimator-doc-link:hover,
 .sk-estimator-doc-link:hover,
-div.sk-label-container:hover .sk-estimator-doc-link:hover,
-.sk-estimator-doc-link:hover {
+div.sk-label-container:hover .sk-estimator-doc-link:hover {
   /* unfitted */
   background-color: var(--sklearn-color-unfitted-level-3);
   border: var(--sklearn-color-fitted-level-0) 1pt solid;
@@ -965,8 +973,7 @@ div.sk-label-container:hover .sk-estimator-doc-link:hover,
 
 div.sk-estimator.fitted:hover .sk-estimator-doc-link.fitted:hover,
 .sk-estimator-doc-link.fitted:hover,
-div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
-.sk-estimator-doc-link.fitted:hover {
+div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-3);
   border: var(--sklearn-color-fitted-level-0) 1pt solid;
@@ -999,45 +1006,15 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
   border: var(--sklearn-color-fitted-level-3);
 }
 
-.sk-estimator-doc-link:hover span {
+.sk-estimator-doc-link:hover span,
+.sk-estimator-doc-link:focus-visible span {
   display: block;
 }
 
-/* "?"-specific style due to the `<a>` HTML tag */
-
-.sk-global a.estimator_doc_link {
-  float: right;
-  font-size: 1rem;
-  line-height: 1em;
-  font-family: monospace;
-  background-color: var(--sklearn-color-unfitted-level-0);
-  border-radius: 1rem;
-  height: 1rem;
-  width: 1rem;
-  text-decoration: none;
-  /* unfitted */
-  color: var(--sklearn-color-unfitted-level-1);
-  border: var(--sklearn-color-unfitted-level-1) 1pt solid;
-}
-
-.sk-global a.estimator_doc_link.fitted {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-0);
-  border: var(--sklearn-color-fitted-level-1) 1pt solid;
-  color: var(--sklearn-color-fitted-level-1);
-}
-
-/* On hover */
-.sk-global a.estimator_doc_link:hover {
-  /* unfitted */
-  background-color: var(--sklearn-color-unfitted-level-3);
-  color: var(--sklearn-color-background);
-  text-decoration: none;
-}
-
-.sk-global a.estimator_doc_link.fitted:hover {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-3);
+/* Focus ring round and outside of the small circular icon */
+.sk-global .sk-estimator-doc-link:focus-visible {
+  border-radius: 1em;
+  outline-offset: 1px;
 }
 
 .sk-top-container.sk-global {
@@ -1092,10 +1069,19 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
 /*
     `table td`is set in notebook with right text-align.
     We need to overwrite it.
+    Padding added here so params without a doc link look like params
+    with a link.
 */
 .estimator-table table td.param {
     text-align: left;
     position: relative;
+    padding: .5em;
+}
+
+/*
+    When the cell holds a link, the link brings its own padding
+*/
+.estimator-table table td.param:has(a.param-doc-link) {
     padding: 0;
 }
 
@@ -1114,11 +1100,6 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
     text-align: left !important;
 }
 
-.user-set td i,
-.default td i {
-    color: black;
-}
-
 td.fitted-att-type {
     white-space: preserve nowrap;
 }
@@ -1135,14 +1116,6 @@ a.param-doc-link:visited {
     color: inherit;
     display: block;
     padding: .5em;
-}
-
-@supports(anchor-name: --doc-link) {
-    a.param-doc-link,
-    a.param-doc-link:link,
-    a.param-doc-link:visited {
-    anchor-name: --doc-link;
-    }
 }
 
 /* "hack" to make the entire area of the cell containing the link clickable */
@@ -1186,7 +1159,9 @@ a.param-doc-link::before {
     border: thin solid var(--sklearn-color-fitted-level-3);
 }
 
-.param-doc-link:hover .param-doc-description {
+/* The tooltip is shown on hover and when the link takes keyboard focus. */
+.param-doc-link:hover .param-doc-description,
+.param-doc-link:focus .param-doc-description {
     display: block;
 }
 
@@ -1204,14 +1179,8 @@ a.param-doc-link::before {
     background-color: transparent;
 }
 
-.copy-paste-icon:focus-visible {
-    outline: 1px solid currentColor;
-    outline-offset: 1px;
-}
-
 .features {
   font-family: monospace;
-  cursor: pointer;
   background-color: var(--sklearn-color-unfitted-level-0);
   border: 1px dotted var(--sklearn-color-border-box);
   border-radius: .20em;
@@ -1225,13 +1194,15 @@ a.param-doc-link::before {
 
 .features summary {
   cursor: pointer;
-  display: flex;
   margin-bottom: 0;
   text-align: center;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
   padding: .25em;
+}
+
+.features summary .features-summary-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
 }
 
 .features details[open] > summary {
@@ -1243,15 +1214,6 @@ a.param-doc-link::before {
 .features.fitted details[open] > summary {
   background-color: var(--sklearn-color-fitted-level-2);
   border-radius: .20em 0 0 0;
-}
-
-.features details > summary .arrow::before {
-  content: "▸";
-  color: grey;
-}
-
-.features details[open] > summary .arrow::before {
-  content: "▾";
 }
 
 .features details:hover > summary {
@@ -1294,9 +1256,16 @@ a.param-doc-link::before {
   filter: grayscale(100%) opacity(60%);
 }
 
+/* The grayscale filter above also applies to the focus ring. Reset it.
+  The copy-paste buttons ring's style lives in estimator.css. */
+.features .copy-paste-icon:focus-visible {
+  filter: none;
+}
+
 .features .features-container table {
   width: 100%;
   margin: 0.01em;
+  table-layout: inherit;
 }
 
 .features .features-container table tr:nth-child(odd) {
@@ -1309,10 +1278,6 @@ a.param-doc-link::before {
 
 .features .features-container table tr:hover {
   background-color: #e0e0e0;
-}
-
-.features .features-container table {
-  table-layout: inherit;
 }
 
 .features .features-container table td {
@@ -1328,8 +1293,8 @@ a.param-doc-link::before {
   justify-content: center;
   margin-top: 0.5em;
 }
-</style><div id="sk-container-id-1" tabindex="0" class="sk-top-container sk-global"><div class="sk-text-repr-fallback"><pre>GaussianProcessRegressor(kernel=RBF(length_scale=1) + WhiteKernel(noise_level=0.01),
-                         n_restarts_optimizer=5, random_state=101)</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br>On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden=""><div class="sk-item"><div class="sk-estimator fitted sk-toggleable"><input class="sk-toggleable__control sk-hidden--visually sk-global" id="sk-estimator-id-1" type="checkbox" checked=""><label for="sk-estimator-id-1" class="sk-toggleable__label fitted sk-toggleable__label-arrow"><div><div>GaussianProcessRegressor</div></div><div><a class="sk-estimator-doc-link fitted" rel="noreferrer" target="_blank" href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html">?<span>Documentation for GaussianProcessRegressor</span></a><span class="sk-estimator-doc-link fitted">i<span>Fitted</span></span></div></label><div class="sk-toggleable__content fitted" data-param-prefix="">
+</style><div id="sk-container-id-1" tabindex="0" role="region" aria-label="GaussianProcessRegressor estimator diagram" class="sk-top-container sk-global"><div class="sk-text-repr-fallback"><pre>GaussianProcessRegressor(kernel=RBF(length_scale=1) + WhiteKernel(noise_level=0.01),
+                         n_restarts_optimizer=5, random_state=101)</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br>On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden=""><div class="sk-item"><div class="sk-estimator fitted sk-toggleable"><details class="sk-toggleable" open=""><summary class="sk-toggleable__label fitted"><span class="sk-toggleable__label-content"><span class="sk-toggleable__label-name"><span>GaussianProcessRegressor</span></span><span><a class="sk-estimator-doc-link fitted" rel="noreferrer" target="_blank" href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html">?<span>Documentation for GaussianProcessRegressor</span></a><span class="sk-estimator-doc-link fitted">i<span>Fitted</span></span></span></span></summary><div class="sk-toggleable__content fitted" data-param-prefix="">
         <div class="estimator-table">
             <details>
                 <summary>Parameters</summary>
@@ -1345,7 +1310,7 @@ a.param-doc-link::before {
 <td><button type="button" class="copy-paste-icon" aria-label="Copy kernel to clipboard" onclick="copyToClipboard('kernel',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=kernel,-kernel%20instance%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-kernel;" rel="noreferrer" target="_blank">kernel <span class="param-doc-description" style="position-anchor: --doc-link-kernel;"> kernel: kernel instance, default=None<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=kernel,-kernel%20instance%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-kernel;" rel="noreferrer" target="_blank">kernel <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-kernel;"> kernel: kernel instance, default=None<br>
 <br>
 The kernel specifying the covariance function of the GP.<br>
 If `None` is passed,<br>
@@ -1360,7 +1325,7 @@ or the argument `optimizer` is set to `None`.</span></a></td>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy n_restarts_optimizer to clipboard" onclick="copyToClipboard('n_restarts_optimizer',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_restarts_optimizer,-int%2C%20default%3D0" class="param-doc-link" style="anchor-name: --doc-link-n_restarts_optimizer;" rel="noreferrer" target="_blank">n_restarts_optimizer <span class="param-doc-description" style="position-anchor: --doc-link-n_restarts_optimizer;"> n_restarts_optimizer: int, default=0<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_restarts_optimizer,-int%2C%20default%3D0" class="param-doc-link" style="anchor-name: --doc-link-n_restarts_optimizer;" rel="noreferrer" target="_blank">n_restarts_optimizer <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-n_restarts_optimizer;"> n_restarts_optimizer: int, default=0<br>
 <br>
 The number of restarts of the optimizer for finding the kernel's<br>
 parameters which maximize the log-marginal likelihood. The first run<br>
@@ -1375,7 +1340,7 @@ run is performed.</span></a></td>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy random_state to clipboard" onclick="copyToClipboard('random_state',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=random_state,-int%2C%20RandomState%20instance%20or%20None%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-random_state;" rel="noreferrer" target="_blank">random_state <span class="param-doc-description" style="position-anchor: --doc-link-random_state;"> random_state: int, RandomState instance or None, default=None<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=random_state,-int%2C%20RandomState%20instance%20or%20None%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-random_state;" rel="noreferrer" target="_blank">random_state <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-random_state;"> random_state: int, RandomState instance or None, default=None<br>
 <br>
 Determines random number generation used to initialize the centers.<br>
 Pass an int for reproducible results across multiple function calls.<br>
@@ -1428,7 +1393,7 @@ See :term:`Glossary &lt;random_state&gt;`.</span></a></td>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy alpha to clipboard" onclick="copyToClipboard('alpha',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=alpha,-float%20or%20ndarray%20of%20shape%20%28n_samples%2C%29%2C%20default%3D1e-10" class="param-doc-link" style="anchor-name: --doc-link-alpha;" rel="noreferrer" target="_blank">alpha <span class="param-doc-description" style="position-anchor: --doc-link-alpha;"> alpha: float or ndarray of shape (n_samples,), default=1e-10<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=alpha,-float%20or%20ndarray%20of%20shape%20%28n_samples%2C%29%2C%20default%3D1e-10" class="param-doc-link" style="anchor-name: --doc-link-alpha;" rel="noreferrer" target="_blank">alpha <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-alpha;"> alpha: float or ndarray of shape (n_samples,), default=1e-10<br>
 <br>
 Value added to the diagonal of the kernel matrix during fitting.<br>
 This can prevent a potential numerical issue during fitting, by<br>
@@ -1449,7 +1414,7 @@ the noise variance in Gaussian Process Regression, see<br>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy optimizer to clipboard" onclick="copyToClipboard('optimizer',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=optimizer,-%22fmin_l_bfgs_b%22%2C%20callable%20or%20None%2C%20default%3D%22fmin_l_bfgs_b%22" class="param-doc-link" style="anchor-name: --doc-link-optimizer;" rel="noreferrer" target="_blank">optimizer <span class="param-doc-description" style="position-anchor: --doc-link-optimizer;"> optimizer: "fmin_l_bfgs_b", callable or None, default="fmin_l_bfgs_b"<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=optimizer,-%22fmin_l_bfgs_b%22%2C%20callable%20or%20None%2C%20default%3D%22fmin_l_bfgs_b%22" class="param-doc-link" style="anchor-name: --doc-link-optimizer;" rel="noreferrer" target="_blank">optimizer <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-optimizer;"> optimizer: "fmin_l_bfgs_b", callable or None, default="fmin_l_bfgs_b"<br>
 <br>
 Can either be one of the internally supported optimizers for optimizing<br>
 the kernel's parameters, specified by a string, or an externally<br>
@@ -1478,22 +1443,20 @@ Available internal optimizers are: `{'fmin_l_bfgs_b'}`.</span></a></td>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy normalize_y to clipboard" onclick="copyToClipboard('normalize_y',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=normalize_y,-bool%2C%20default%3DFalse" class="param-doc-link" style="anchor-name: --doc-link-normalize_y;" rel="noreferrer" target="_blank">normalize_y <span class="param-doc-description" style="position-anchor: --doc-link-normalize_y;"> normalize_y: bool, default=False<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=normalize_y,-bool%2C%20default%3DFalse" class="param-doc-link" style="anchor-name: --doc-link-normalize_y;" rel="noreferrer" target="_blank">normalize_y <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-normalize_y;"> normalize_y: bool, default=False<br>
 <br>
 Whether or not to normalize the target values `y` by removing the mean<br>
 and scaling to unit-variance. This is recommended for cases where<br>
 zero-mean, unit-variance priors are used. Note that, in this<br>
 implementation, the normalisation is reversed before the GP predictions<br>
-are reported.<br>
-<br>
-.. versionchanged:: 0.23</span></a></td>
+are reported.</span></a></td>
 <td class="value">False</td>
 </tr>
 <tr class="default odd">
 <td><button type="button" class="copy-paste-icon" aria-label="Copy copy_X_train to clipboard" onclick="copyToClipboard('copy_X_train',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=copy_X_train,-bool%2C%20default%3DTrue" class="param-doc-link" style="anchor-name: --doc-link-copy_X_train;" rel="noreferrer" target="_blank">copy_X_train <span class="param-doc-description" style="position-anchor: --doc-link-copy_X_train;"> copy_X_train: bool, default=True<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=copy_X_train,-bool%2C%20default%3DTrue" class="param-doc-link" style="anchor-name: --doc-link-copy_X_train;" rel="noreferrer" target="_blank">copy_X_train <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-copy_X_train;"> copy_X_train: bool, default=True<br>
 <br>
 If True, a persistent copy of the training data is stored in the<br>
 object. Otherwise, just a reference to the training data is stored,<br>
@@ -1505,7 +1468,7 @@ externally.</span></a></td>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy n_targets to clipboard" onclick="copyToClipboard('n_targets',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_targets,-int%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-n_targets;" rel="noreferrer" target="_blank">n_targets <span class="param-doc-description" style="position-anchor: --doc-link-n_targets;"> n_targets: int, default=None<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_targets,-int%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-n_targets;" rel="noreferrer" target="_blank">n_targets <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-n_targets;"> n_targets: int, default=None<br>
 <br>
 The number of dimensions of the target values. Used to decide the number<br>
 of outputs when sampling from the prior distributions (i.e. calling<br>
@@ -1513,6 +1476,19 @@ of outputs when sampling from the prior distributions (i.e. calling<br>
 :meth:`fit` has been called.<br>
 <br>
 .. versionadded:: 1.3</span></a></td>
+<td class="value">None</td>
+</tr>
+<tr class="default odd">
+<td><button type="button" class="copy-paste-icon" aria-label="Copy n_jobs to clipboard" onclick="copyToClipboard('n_jobs',
+                          this.parentElement.nextElementSibling)">
+</button></td>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_jobs,-int%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-n_jobs;" rel="noreferrer" target="_blank">n_jobs <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-n_jobs;"> n_jobs: int, default=None<br>
+<br>
+The number of jobs to run in parallel. :meth:`fit` will perform<br>
+hyperparameter search in parallel if `n_restarts_optimizers` is &gt;0.<br>
+``None`` means 1 unless in a :obj:`joblib.parallel_backend`<br>
+context. ``-1`` means using all processors. See :term:`Glossary<br>
+&lt;n_jobs&gt;` for more details.</span></a></td>
 <td class="value">None</td>
 </tr>
 </tbody>
@@ -1538,14 +1514,14 @@ of outputs when sampling from the prior distributions (i.e. calling<br>
 <th data-quarto-table-cell-role="th">Value</th>
 </tr>
 <tr class="default even">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=L_,-array-like%20of%20shape%20%28n_samples%2C%20n_samples%29" class="param-doc-link" style="anchor-name: --doc-link-L_;" rel="noreferrer" target="_blank">L_ <span class="param-doc-description" style="position-anchor: --doc-link-L_;"> L_: array-like of shape (n_samples, n_samples)<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=L_,-array-like%20of%20shape%20%28n_samples%2C%20n_samples%29" class="param-doc-link" style="anchor-name: --doc-link-L_;" rel="noreferrer" target="_blank">L_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-L_;"> L_: array-like of shape (n_samples, n_samples)<br>
 <br>
 Lower-triangular Cholesky decomposition of the kernel in ``X_train_``.</span></a></td>
 <td class="fitted-att-type">ndarray[float64](100, 100)</td>
 <td>[[1.01,0. ,0. ,...,0. ,0. ,0. ], [0.98,0.23,0. ,...,0. ,0. ,0. ], [0.94,0.29,0.22,...,0. ,0. ,0. ], ..., [0. ,0. ,0. ,...,0.18,0. ,0. ], [0. ,0. ,0. ,...,0.17,0.18,0. ], [0. ,0. ,0. ,...,0.23,0.17,0.18]]</td>
 </tr>
 <tr class="default odd">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=X_train_,-array-like%20of%20shape%20%28n_samples%2C%20n_features%29%20or%20list%20of%20object" class="param-doc-link" style="anchor-name: --doc-link-X_train_;" rel="noreferrer" target="_blank">X_train_ <span class="param-doc-description" style="position-anchor: --doc-link-X_train_;"> X_train_: array-like of shape (n_samples, n_features) or list of object<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=X_train_,-array-like%20of%20shape%20%28n_samples%2C%20n_features%29%20or%20list%20of%20object" class="param-doc-link" style="anchor-name: --doc-link-X_train_;" rel="noreferrer" target="_blank">X_train_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-X_train_;"> X_train_: array-like of shape (n_samples, n_features) or list of object<br>
 <br>
 Feature vectors or other representations of training data (also<br>
 required for prediction).</span></a></td>
@@ -1553,14 +1529,14 @@ required for prediction).</span></a></td>
 <td>[[ 0. ], [ 0.2], [ 0.4], ..., [19.6], [19.8], [20. ]]</td>
 </tr>
 <tr class="default even">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=alpha_,-array-like%20of%20shape%20%28n_samples%2C%29" class="param-doc-link" style="anchor-name: --doc-link-alpha_;" rel="noreferrer" target="_blank">alpha_ <span class="param-doc-description" style="position-anchor: --doc-link-alpha_;"> alpha_: array-like of shape (n_samples,)<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=alpha_,-array-like%20of%20shape%20%28n_samples%2C%29" class="param-doc-link" style="anchor-name: --doc-link-alpha_;" rel="noreferrer" target="_blank">alpha_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-alpha_;"> alpha_: array-like of shape (n_samples,)<br>
 <br>
 Dual coefficients of training data points in kernel space.</span></a></td>
 <td class="fitted-att-type">ndarray[float64](100,)</td>
 <td>[-0.09,-9.53,10.68,...,-1.46,10.06,-7.09]</td>
 </tr>
 <tr class="default odd">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=kernel_,-kernel%20instance" class="param-doc-link" style="anchor-name: --doc-link-kernel_;" rel="noreferrer" target="_blank">kernel_ <span class="param-doc-description" style="position-anchor: --doc-link-kernel_;"> kernel_: kernel instance<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=kernel_,-kernel%20instance" class="param-doc-link" style="anchor-name: --doc-link-kernel_;" rel="noreferrer" target="_blank">kernel_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-kernel_;"> kernel_: kernel instance<br>
 <br>
 The kernel used for prediction. The structure of the kernel is the<br>
 same as the one passed as parameter but with optimized hyperparameters.</span></a></td>
@@ -1568,23 +1544,21 @@ same as the one passed as parameter but with optimized hyperparameters.</span></
 <td>RBF(length_sc..._level=0.0117)</td>
 </tr>
 <tr class="default even">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=log_marginal_likelihood_value_,-float" class="param-doc-link" style="anchor-name: --doc-link-log_marginal_likelihood_value_;" rel="noreferrer" target="_blank">log_marginal_likelihood_value_ <span class="param-doc-description" style="position-anchor: --doc-link-log_marginal_likelihood_value_;"> log_marginal_likelihood_value_: float<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=log_marginal_likelihood_value_,-float" class="param-doc-link" style="anchor-name: --doc-link-log_marginal_likelihood_value_;" rel="noreferrer" target="_blank">log_marginal_likelihood_value_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-log_marginal_likelihood_value_;"> log_marginal_likelihood_value_: float<br>
 <br>
 The log-marginal-likelihood of ``self.kernel_.theta``.</span></a></td>
 <td class="fitted-att-type">float64</td>
 <td>32.94</td>
 </tr>
 <tr class="default odd">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_features_in_,-int" class="param-doc-link" style="anchor-name: --doc-link-n_features_in_;" rel="noreferrer" target="_blank">n_features_in_ <span class="param-doc-description" style="position-anchor: --doc-link-n_features_in_;"> n_features_in_: int<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_features_in_,-int" class="param-doc-link" style="anchor-name: --doc-link-n_features_in_;" rel="noreferrer" target="_blank">n_features_in_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-n_features_in_;"> n_features_in_: int<br>
 <br>
-Number of features seen during :term:`fit`.<br>
-<br>
-.. versionadded:: 0.24</span></a></td>
+Number of features seen during :term:`fit`.</span></a></td>
 <td class="fitted-att-type">int</td>
 <td>1</td>
 </tr>
 <tr class="default even">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=y_train_,-array-like%20of%20shape%20%28n_samples%2C%29%20or%20%28n_samples%2C%20n_targets%29" class="param-doc-link" style="anchor-name: --doc-link-y_train_;" rel="noreferrer" target="_blank">y_train_ <span class="param-doc-description" style="position-anchor: --doc-link-y_train_;"> y_train_: array-like of shape (n_samples,) or (n_samples, n_targets)<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=y_train_,-array-like%20of%20shape%20%28n_samples%2C%29%20or%20%28n_samples%2C%20n_targets%29" class="param-doc-link" style="anchor-name: --doc-link-y_train_;" rel="noreferrer" target="_blank">y_train_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-y_train_;"> y_train_: array-like of shape (n_samples,) or (n_samples, n_targets)<br>
 <br>
 Target values in training data (also required for prediction).</span></a></td>
 <td class="fitted-att-type">ndarray[float64](100,)</td>
@@ -1595,7 +1569,7 @@ Target values in training data (also required for prediction).</span></a></td>
 
             </details>
         </div>
-    </div></div></div></div></div><script>/*  Authors: The scikit-learn developers
+    </div></details></div></div></div></div><script>/*  Authors: The scikit-learn developers
  SPDX-License-Identifier: BSD-3-Clause
 */
 
@@ -1675,12 +1649,15 @@ function copyFeatureNamesToClipboard(element) {
 
     navigator.clipboard.writeText(formattedText)
         .then(() => {
-            element.style.display = 'none';
-            element.parentElement.appendChild(copyMark);
+            /* Hide only the icon image: display none would remove the
+             * focused button and drop keyboard focus to the page body. */
+            element.style.backgroundImage = 'none';
+            element.appendChild(copyMark);
 
             setTimeout(() => {
                 copyMark.remove();
                 element.innerHTML = originalHTML;
+                element.style.backgroundImage = '';
                 element.style = originalStyle;
             }, 1000);
         })
@@ -1695,6 +1672,39 @@ function copyFeatureNamesToClipboard(element) {
         });
     return false;
 }
+
+/* Prevent keys pressed inside a diagram from triggering notebook actions
+ * (entering edit mode, moving the cell selection, scrolling the notebook).
+ * The listener is on `window` in the capture phase because the notebook
+ * processes its shortcuts on the document during capture, before any
+ * listener attached inside the page body would run.
+ */
+if (!window.skEstimatorKeydownGuard) {
+    window.skEstimatorKeydownGuard = true;
+    window.addEventListener('keydown', function(event) {
+        const container = event.target instanceof Element
+            ? event.target.closest('.sk-top-container') : null;
+        if (container === null) {
+            return;
+        }
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.stopPropagation();
+            /* Space only has a native action on summaries and buttons.
+             * Anywhere else its default is to scroll the notebook, which
+             * moves the focused element out of view. */
+            if (event.key === ' ' && !event.target.matches('summary, button')) {
+                event.preventDefault();
+            }
+        } else if (event.key === 'Escape') {
+            /* Step back out to the diagram itself, so the keyboard position
+             * stays inside it instead of dropping to the page body. */
+            event.target.blur();
+            container.focus();
+            event.stopPropagation();
+        }
+    }, true);
+}
+
 /**
  * Adapted from Skrub
  * https://github.com/skrub-data/skrub/blob/403466d1d5d4dc76a7ef569b3f8228db59a31dc3/skrub/_reporting/_data/templates/report.js#L789
@@ -1753,7 +1763,6 @@ function detectTheme(element) {
     // Fallback to system preference
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
-
 
 function forceTheme(elementId) {
     const estimatorElement = document.querySelector(`#${elementId}`);
@@ -1941,7 +1950,7 @@ forceTheme('sk-container-id-1');</script>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="fu">mean</span>((yhat_mean_test <span class="sc">-</span> y_test)<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 0.08577284</code></pre>
+<pre><code>[1] 0.07884021</code></pre>
 </div>
 </div>
 </div>
@@ -1949,7 +1958,7 @@ forceTheme('sk-container-id-1');</script>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RMSE: </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(np.mean((yhat_mean_test_1 <span class="op">-</span> y_test_1)<span class="op">**</span><span class="dv">2</span>))<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>RMSE: 0.1056</code></pre>
+<pre><code>RMSE: 0.1004</code></pre>
 </div>
 </div>
 </div>
@@ -2028,6 +2037,9 @@ forceTheme('sk-container-id-1');</script>
   --sklearn-color-fitted-level-1: #d4ebff;
   --sklearn-color-fitted-level-2: #b3dbfd;
   --sklearn-color-fitted-level-3: cornflowerblue;
+  /* Chosen to keep at least 3:1 contrast (WCAG 1.4.11) against every
+  background (in both light and dark themes). */
+  --sklearn-color-focus: #8f3ce0;
 }
 
 .sk-global.light {
@@ -2053,15 +2065,20 @@ forceTheme('sk-container-id-1');</script>
   padding: 0;
 }
 
-.sk-global input.sk-hidden--visually {
-  border: 0;
-  clip-path: inset(100%);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  width: 1px;
+/* The first selector is the scrollable container itself which is focusable. */
+.sk-global:focus-visible,
+.sk-global :focus-visible {
+  outline: 2px solid var(--sklearn-color-focus);
+  outline-offset: -2px;
+  border-radius: 0.25em;
+}
+
+/* Focus ring sits outside copy-paste icon.
+   The outline is repeated because notebooks sets it. We need
+   a more specific selector than the generic rule above. */
+.sk-global .copy-paste-icon:focus-visible {
+    outline: 2px solid var(--sklearn-color-focus);
+    outline-offset: 2px;
 }
 
 .sk-global div.sk-dashed-wrapped {
@@ -2159,35 +2176,42 @@ clickable and can be expanded/collapsed.
 }
 
 /* Toggleable label */
-.sk-global label.sk-toggleable__label {
+.sk-global summary.sk-toggleable__label {
   cursor: pointer;
-  display: flex;
+  text-align: center;
   width: 100%;
   margin-bottom: 0;
   padding: 0.5em;
   box-sizing: border-box;
-  text-align: center;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
 }
 
-.sk-global label.sk-toggleable__label .caption {
+.sk-global summary::marker {
+  color: var(--sklearn-color-icon)
+}
+
+.sk-global summary.sk-toggleable__label--no-marker {
+  list-style: none;
+}
+
+/* Lay out the label content (name + doc link) in a row next to the marker. */
+.sk-global summary.sk-toggleable__label .sk-toggleable__label-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-left: 0.5em;
+}
+
+/* Stack the estimator name/caption with flex, since they are spans.
+  <summary> only accepts phrasing content */
+.sk-global summary.sk-toggleable__label .sk-toggleable__label-name {
+  display: flex;
+  flex-direction: column;
+}
+
+.sk-global summary.sk-toggleable__label .caption {
   font-size: 0.6rem;
   font-weight: lighter;
   color: var(--sklearn-color-text-muted);
-}
-
-.sk-global label.sk-toggleable__label-arrow:before {
-  /* Arrow on the left of the label */
-  content: "▸";
-  float: left;
-  margin-right: 0.25em;
-  color: var(--sklearn-color-icon);
-}
-
-.sk-global label.sk-toggleable__label-arrow:hover:before {
-  color: var(--sklearn-color-text);
 }
 
 /* Toggleable content - dropdown */
@@ -2217,65 +2241,57 @@ clickable and can be expanded/collapsed.
   background-color: var(--sklearn-color-fitted-level-0);
 }
 
-.sk-global input.sk-toggleable__control:checked~div.sk-toggleable__content {
+.sk-global details[open] > div.sk-toggleable__content {
   /* Expand drop-down */
   display: block;
   width: 100%;
   overflow: visible;
 }
 
-.sk-global input.sk-toggleable__control:checked~label.sk-toggleable__label-arrow:before {
-  content: "▾";
-}
-
 /* Pipeline/ColumnTransformer-specific style */
 
-.sk-global div.sk-label input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-label details[open] > summary.sk-toggleable__label {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
-.sk-global div.sk-label.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-label.fitted details[open] > summary.sk-toggleable__label {
   background-color: var(--sklearn-color-fitted-level-2);
 }
 
 /* Estimator-specific style */
 
 /* Colorize estimator box */
-.sk-global div.sk-estimator input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-estimator details[open] > summary.sk-toggleable__label {
   /* unfitted */
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
-.sk-global div.sk-estimator.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-estimator.fitted details[open] > summary.sk-toggleable__label {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-2);
 }
 
-.sk-global div.sk-label label.sk-toggleable__label,
+/* Estimator label */
+.sk-global div.sk-label summary.sk-toggleable__label,
 .sk-global div.sk-label label {
   /* The background is the default theme color */
   color: var(--sklearn-color-text-on-default-background);
+  font-family: monospace;
+  font-weight: bold;
+  line-height: 1.2em;
 }
 
 /* On hover, darken the color of the background */
-.sk-global div.sk-label:hover label.sk-toggleable__label {
+.sk-global div.sk-label:hover summary.sk-toggleable__label {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
 /* Label box, darken color on hover, fitted */
-.sk-global div.sk-label.fitted:hover label.sk-toggleable__label.fitted {
+.sk-global div.sk-label.fitted:hover summary.sk-toggleable__label.fitted {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-fitted-level-2);
-}
-
-/* Estimator label */
-
-.sk-global div.sk-label label {
-  font-family: monospace;
-  font-weight: bold;
-  line-height: 1.2em;
 }
 
 .sk-global div.sk-label-container {
@@ -2329,7 +2345,7 @@ a:visited.sk-estimator-doc-link {
   text-align: center;
   /* unfitted */
   border: var(--sklearn-color-unfitted-level-3) 1pt solid;
-  color: var(--sklearn-color-unfitted-level-3);
+  color: var(--sklearn-color-text);
 }
 
 .sk-estimator-doc-link.fitted,
@@ -2338,14 +2354,15 @@ a:visited.sk-estimator-doc-link.fitted {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-0);
   border: var(--sklearn-color-fitted-level-3) 1pt solid;
-  color: var(--sklearn-color-fitted-level-3);
+  color: var(--sklearn-color-text);
 }
 
-/* On hover */
+/* On hover.
+   The descendant selectors are needed to outrank `a:link.sk-estimator-doc-link`
+   above, which is more specific than a bare `.sk-estimator-doc-link:hover`. */
 div.sk-estimator:hover .sk-estimator-doc-link:hover,
 .sk-estimator-doc-link:hover,
-div.sk-label-container:hover .sk-estimator-doc-link:hover,
-.sk-estimator-doc-link:hover {
+div.sk-label-container:hover .sk-estimator-doc-link:hover {
   /* unfitted */
   background-color: var(--sklearn-color-unfitted-level-3);
   border: var(--sklearn-color-fitted-level-0) 1pt solid;
@@ -2355,8 +2372,7 @@ div.sk-label-container:hover .sk-estimator-doc-link:hover,
 
 div.sk-estimator.fitted:hover .sk-estimator-doc-link.fitted:hover,
 .sk-estimator-doc-link.fitted:hover,
-div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
-.sk-estimator-doc-link.fitted:hover {
+div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-3);
   border: var(--sklearn-color-fitted-level-0) 1pt solid;
@@ -2389,45 +2405,15 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
   border: var(--sklearn-color-fitted-level-3);
 }
 
-.sk-estimator-doc-link:hover span {
+.sk-estimator-doc-link:hover span,
+.sk-estimator-doc-link:focus-visible span {
   display: block;
 }
 
-/* "?"-specific style due to the `<a>` HTML tag */
-
-.sk-global a.estimator_doc_link {
-  float: right;
-  font-size: 1rem;
-  line-height: 1em;
-  font-family: monospace;
-  background-color: var(--sklearn-color-unfitted-level-0);
-  border-radius: 1rem;
-  height: 1rem;
-  width: 1rem;
-  text-decoration: none;
-  /* unfitted */
-  color: var(--sklearn-color-unfitted-level-1);
-  border: var(--sklearn-color-unfitted-level-1) 1pt solid;
-}
-
-.sk-global a.estimator_doc_link.fitted {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-0);
-  border: var(--sklearn-color-fitted-level-1) 1pt solid;
-  color: var(--sklearn-color-fitted-level-1);
-}
-
-/* On hover */
-.sk-global a.estimator_doc_link:hover {
-  /* unfitted */
-  background-color: var(--sklearn-color-unfitted-level-3);
-  color: var(--sklearn-color-background);
-  text-decoration: none;
-}
-
-.sk-global a.estimator_doc_link.fitted:hover {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-3);
+/* Focus ring round and outside of the small circular icon */
+.sk-global .sk-estimator-doc-link:focus-visible {
+  border-radius: 1em;
+  outline-offset: 1px;
 }
 
 .sk-top-container.sk-global {
@@ -2482,10 +2468,19 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
 /*
     `table td`is set in notebook with right text-align.
     We need to overwrite it.
+    Padding added here so params without a doc link look like params
+    with a link.
 */
 .estimator-table table td.param {
     text-align: left;
     position: relative;
+    padding: .5em;
+}
+
+/*
+    When the cell holds a link, the link brings its own padding
+*/
+.estimator-table table td.param:has(a.param-doc-link) {
     padding: 0;
 }
 
@@ -2504,11 +2499,6 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
     text-align: left !important;
 }
 
-.user-set td i,
-.default td i {
-    color: black;
-}
-
 td.fitted-att-type {
     white-space: preserve nowrap;
 }
@@ -2525,14 +2515,6 @@ a.param-doc-link:visited {
     color: inherit;
     display: block;
     padding: .5em;
-}
-
-@supports(anchor-name: --doc-link) {
-    a.param-doc-link,
-    a.param-doc-link:link,
-    a.param-doc-link:visited {
-    anchor-name: --doc-link;
-    }
 }
 
 /* "hack" to make the entire area of the cell containing the link clickable */
@@ -2576,7 +2558,9 @@ a.param-doc-link::before {
     border: thin solid var(--sklearn-color-fitted-level-3);
 }
 
-.param-doc-link:hover .param-doc-description {
+/* The tooltip is shown on hover and when the link takes keyboard focus. */
+.param-doc-link:hover .param-doc-description,
+.param-doc-link:focus .param-doc-description {
     display: block;
 }
 
@@ -2594,14 +2578,8 @@ a.param-doc-link::before {
     background-color: transparent;
 }
 
-.copy-paste-icon:focus-visible {
-    outline: 1px solid currentColor;
-    outline-offset: 1px;
-}
-
 .features {
   font-family: monospace;
-  cursor: pointer;
   background-color: var(--sklearn-color-unfitted-level-0);
   border: 1px dotted var(--sklearn-color-border-box);
   border-radius: .20em;
@@ -2615,13 +2593,15 @@ a.param-doc-link::before {
 
 .features summary {
   cursor: pointer;
-  display: flex;
   margin-bottom: 0;
   text-align: center;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
   padding: .25em;
+}
+
+.features summary .features-summary-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
 }
 
 .features details[open] > summary {
@@ -2633,15 +2613,6 @@ a.param-doc-link::before {
 .features.fitted details[open] > summary {
   background-color: var(--sklearn-color-fitted-level-2);
   border-radius: .20em 0 0 0;
-}
-
-.features details > summary .arrow::before {
-  content: "▸";
-  color: grey;
-}
-
-.features details[open] > summary .arrow::before {
-  content: "▾";
 }
 
 .features details:hover > summary {
@@ -2684,9 +2655,16 @@ a.param-doc-link::before {
   filter: grayscale(100%) opacity(60%);
 }
 
+/* The grayscale filter above also applies to the focus ring. Reset it.
+  The copy-paste buttons ring's style lives in estimator.css. */
+.features .copy-paste-icon:focus-visible {
+  filter: none;
+}
+
 .features .features-container table {
   width: 100%;
   margin: 0.01em;
+  table-layout: inherit;
 }
 
 .features .features-container table tr:nth-child(odd) {
@@ -2699,10 +2677,6 @@ a.param-doc-link::before {
 
 .features .features-container table tr:hover {
   background-color: #e0e0e0;
-}
-
-.features .features-container table {
-  table-layout: inherit;
 }
 
 .features .features-container table td {
@@ -2718,8 +2692,8 @@ a.param-doc-link::before {
   justify-content: center;
   margin-top: 0.5em;
 }
-</style><div id="sk-container-id-2" tabindex="0" class="sk-top-container sk-global"><div class="sk-text-repr-fallback"><pre>GaussianProcessRegressor(kernel=RBF(length_scale=1) + WhiteKernel(noise_level=1),
-                         n_restarts_optimizer=1, random_state=101)</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br>On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden=""><div class="sk-item"><div class="sk-estimator fitted sk-toggleable"><input class="sk-toggleable__control sk-hidden--visually sk-global" id="sk-estimator-id-2" type="checkbox" checked=""><label for="sk-estimator-id-2" class="sk-toggleable__label fitted sk-toggleable__label-arrow"><div><div>GaussianProcessRegressor</div></div><div><a class="sk-estimator-doc-link fitted" rel="noreferrer" target="_blank" href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html">?<span>Documentation for GaussianProcessRegressor</span></a><span class="sk-estimator-doc-link fitted">i<span>Fitted</span></span></div></label><div class="sk-toggleable__content fitted" data-param-prefix="">
+</style><div id="sk-container-id-2" tabindex="0" role="region" aria-label="GaussianProcessRegressor estimator diagram" class="sk-top-container sk-global"><div class="sk-text-repr-fallback"><pre>GaussianProcessRegressor(kernel=RBF(length_scale=1) + WhiteKernel(noise_level=1),
+                         n_restarts_optimizer=1, random_state=101)</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br>On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden=""><div class="sk-item"><div class="sk-estimator fitted sk-toggleable"><details class="sk-toggleable" open=""><summary class="sk-toggleable__label fitted"><span class="sk-toggleable__label-content"><span class="sk-toggleable__label-name"><span>GaussianProcessRegressor</span></span><span><a class="sk-estimator-doc-link fitted" rel="noreferrer" target="_blank" href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html">?<span>Documentation for GaussianProcessRegressor</span></a><span class="sk-estimator-doc-link fitted">i<span>Fitted</span></span></span></span></summary><div class="sk-toggleable__content fitted" data-param-prefix="">
         <div class="estimator-table">
             <details>
                 <summary>Parameters</summary>
@@ -2735,7 +2709,7 @@ a.param-doc-link::before {
 <td><button type="button" class="copy-paste-icon" aria-label="Copy kernel to clipboard" onclick="copyToClipboard('kernel',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=kernel,-kernel%20instance%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-kernel;" rel="noreferrer" target="_blank">kernel <span class="param-doc-description" style="position-anchor: --doc-link-kernel;"> kernel: kernel instance, default=None<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=kernel,-kernel%20instance%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-kernel;" rel="noreferrer" target="_blank">kernel <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-kernel;"> kernel: kernel instance, default=None<br>
 <br>
 The kernel specifying the covariance function of the GP.<br>
 If `None` is passed,<br>
@@ -2750,7 +2724,7 @@ or the argument `optimizer` is set to `None`.</span></a></td>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy n_restarts_optimizer to clipboard" onclick="copyToClipboard('n_restarts_optimizer',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_restarts_optimizer,-int%2C%20default%3D0" class="param-doc-link" style="anchor-name: --doc-link-n_restarts_optimizer;" rel="noreferrer" target="_blank">n_restarts_optimizer <span class="param-doc-description" style="position-anchor: --doc-link-n_restarts_optimizer;"> n_restarts_optimizer: int, default=0<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_restarts_optimizer,-int%2C%20default%3D0" class="param-doc-link" style="anchor-name: --doc-link-n_restarts_optimizer;" rel="noreferrer" target="_blank">n_restarts_optimizer <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-n_restarts_optimizer;"> n_restarts_optimizer: int, default=0<br>
 <br>
 The number of restarts of the optimizer for finding the kernel's<br>
 parameters which maximize the log-marginal likelihood. The first run<br>
@@ -2765,7 +2739,7 @@ run is performed.</span></a></td>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy random_state to clipboard" onclick="copyToClipboard('random_state',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=random_state,-int%2C%20RandomState%20instance%20or%20None%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-random_state;" rel="noreferrer" target="_blank">random_state <span class="param-doc-description" style="position-anchor: --doc-link-random_state;"> random_state: int, RandomState instance or None, default=None<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=random_state,-int%2C%20RandomState%20instance%20or%20None%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-random_state;" rel="noreferrer" target="_blank">random_state <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-random_state;"> random_state: int, RandomState instance or None, default=None<br>
 <br>
 Determines random number generation used to initialize the centers.<br>
 Pass an int for reproducible results across multiple function calls.<br>
@@ -2818,7 +2792,7 @@ See :term:`Glossary &lt;random_state&gt;`.</span></a></td>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy alpha to clipboard" onclick="copyToClipboard('alpha',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=alpha,-float%20or%20ndarray%20of%20shape%20%28n_samples%2C%29%2C%20default%3D1e-10" class="param-doc-link" style="anchor-name: --doc-link-alpha;" rel="noreferrer" target="_blank">alpha <span class="param-doc-description" style="position-anchor: --doc-link-alpha;"> alpha: float or ndarray of shape (n_samples,), default=1e-10<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=alpha,-float%20or%20ndarray%20of%20shape%20%28n_samples%2C%29%2C%20default%3D1e-10" class="param-doc-link" style="anchor-name: --doc-link-alpha;" rel="noreferrer" target="_blank">alpha <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-alpha;"> alpha: float or ndarray of shape (n_samples,), default=1e-10<br>
 <br>
 Value added to the diagonal of the kernel matrix during fitting.<br>
 This can prevent a potential numerical issue during fitting, by<br>
@@ -2839,7 +2813,7 @@ the noise variance in Gaussian Process Regression, see<br>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy optimizer to clipboard" onclick="copyToClipboard('optimizer',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=optimizer,-%22fmin_l_bfgs_b%22%2C%20callable%20or%20None%2C%20default%3D%22fmin_l_bfgs_b%22" class="param-doc-link" style="anchor-name: --doc-link-optimizer;" rel="noreferrer" target="_blank">optimizer <span class="param-doc-description" style="position-anchor: --doc-link-optimizer;"> optimizer: "fmin_l_bfgs_b", callable or None, default="fmin_l_bfgs_b"<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=optimizer,-%22fmin_l_bfgs_b%22%2C%20callable%20or%20None%2C%20default%3D%22fmin_l_bfgs_b%22" class="param-doc-link" style="anchor-name: --doc-link-optimizer;" rel="noreferrer" target="_blank">optimizer <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-optimizer;"> optimizer: "fmin_l_bfgs_b", callable or None, default="fmin_l_bfgs_b"<br>
 <br>
 Can either be one of the internally supported optimizers for optimizing<br>
 the kernel's parameters, specified by a string, or an externally<br>
@@ -2868,22 +2842,20 @@ Available internal optimizers are: `{'fmin_l_bfgs_b'}`.</span></a></td>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy normalize_y to clipboard" onclick="copyToClipboard('normalize_y',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=normalize_y,-bool%2C%20default%3DFalse" class="param-doc-link" style="anchor-name: --doc-link-normalize_y;" rel="noreferrer" target="_blank">normalize_y <span class="param-doc-description" style="position-anchor: --doc-link-normalize_y;"> normalize_y: bool, default=False<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=normalize_y,-bool%2C%20default%3DFalse" class="param-doc-link" style="anchor-name: --doc-link-normalize_y;" rel="noreferrer" target="_blank">normalize_y <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-normalize_y;"> normalize_y: bool, default=False<br>
 <br>
 Whether or not to normalize the target values `y` by removing the mean<br>
 and scaling to unit-variance. This is recommended for cases where<br>
 zero-mean, unit-variance priors are used. Note that, in this<br>
 implementation, the normalisation is reversed before the GP predictions<br>
-are reported.<br>
-<br>
-.. versionchanged:: 0.23</span></a></td>
+are reported.</span></a></td>
 <td class="value">False</td>
 </tr>
 <tr class="default odd">
 <td><button type="button" class="copy-paste-icon" aria-label="Copy copy_X_train to clipboard" onclick="copyToClipboard('copy_X_train',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=copy_X_train,-bool%2C%20default%3DTrue" class="param-doc-link" style="anchor-name: --doc-link-copy_X_train;" rel="noreferrer" target="_blank">copy_X_train <span class="param-doc-description" style="position-anchor: --doc-link-copy_X_train;"> copy_X_train: bool, default=True<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=copy_X_train,-bool%2C%20default%3DTrue" class="param-doc-link" style="anchor-name: --doc-link-copy_X_train;" rel="noreferrer" target="_blank">copy_X_train <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-copy_X_train;"> copy_X_train: bool, default=True<br>
 <br>
 If True, a persistent copy of the training data is stored in the<br>
 object. Otherwise, just a reference to the training data is stored,<br>
@@ -2895,7 +2867,7 @@ externally.</span></a></td>
 <td><button type="button" class="copy-paste-icon" aria-label="Copy n_targets to clipboard" onclick="copyToClipboard('n_targets',
                           this.parentElement.nextElementSibling)">
 </button></td>
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_targets,-int%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-n_targets;" rel="noreferrer" target="_blank">n_targets <span class="param-doc-description" style="position-anchor: --doc-link-n_targets;"> n_targets: int, default=None<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_targets,-int%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-n_targets;" rel="noreferrer" target="_blank">n_targets <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-n_targets;"> n_targets: int, default=None<br>
 <br>
 The number of dimensions of the target values. Used to decide the number<br>
 of outputs when sampling from the prior distributions (i.e. calling<br>
@@ -2903,6 +2875,19 @@ of outputs when sampling from the prior distributions (i.e. calling<br>
 :meth:`fit` has been called.<br>
 <br>
 .. versionadded:: 1.3</span></a></td>
+<td class="value">None</td>
+</tr>
+<tr class="default odd">
+<td><button type="button" class="copy-paste-icon" aria-label="Copy n_jobs to clipboard" onclick="copyToClipboard('n_jobs',
+                          this.parentElement.nextElementSibling)">
+</button></td>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_jobs,-int%2C%20default%3DNone" class="param-doc-link" style="anchor-name: --doc-link-n_jobs;" rel="noreferrer" target="_blank">n_jobs <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-n_jobs;"> n_jobs: int, default=None<br>
+<br>
+The number of jobs to run in parallel. :meth:`fit` will perform<br>
+hyperparameter search in parallel if `n_restarts_optimizers` is &gt;0.<br>
+``None`` means 1 unless in a :obj:`joblib.parallel_backend`<br>
+context. ``-1`` means using all processors. See :term:`Glossary<br>
+&lt;n_jobs&gt;` for more details.</span></a></td>
 <td class="value">None</td>
 </tr>
 </tbody>
@@ -2928,14 +2913,14 @@ of outputs when sampling from the prior distributions (i.e. calling<br>
 <th data-quarto-table-cell-role="th">Value</th>
 </tr>
 <tr class="default even">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=L_,-array-like%20of%20shape%20%28n_samples%2C%20n_samples%29" class="param-doc-link" style="anchor-name: --doc-link-L_;" rel="noreferrer" target="_blank">L_ <span class="param-doc-description" style="position-anchor: --doc-link-L_;"> L_: array-like of shape (n_samples, n_samples)<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=L_,-array-like%20of%20shape%20%28n_samples%2C%20n_samples%29" class="param-doc-link" style="anchor-name: --doc-link-L_;" rel="noreferrer" target="_blank">L_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-L_;"> L_: array-like of shape (n_samples, n_samples)<br>
 <br>
 Lower-triangular Cholesky decomposition of the kernel in ``X_train_``.</span></a></td>
 <td class="fitted-att-type">ndarray[float64](80, 80)</td>
 <td>[[7.79,0. ,0. ,...,0. ,0. ,0. ], [0.13,7.79,0. ,...,0. ,0. ,0. ], [0.13,0.13,7.79,...,0. ,0. ,0. ], ..., [0.13,0.13,0.12,...,7.75,0. ,0. ], [0.13,0.13,0.12,...,0.06,7.75,0. ], [0.13,0.13,0.12,...,0.06,0.06,7.75]]</td>
 </tr>
 <tr class="default odd">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=X_train_,-array-like%20of%20shape%20%28n_samples%2C%20n_features%29%20or%20list%20of%20object" class="param-doc-link" style="anchor-name: --doc-link-X_train_;" rel="noreferrer" target="_blank">X_train_ <span class="param-doc-description" style="position-anchor: --doc-link-X_train_;"> X_train_: array-like of shape (n_samples, n_features) or list of object<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=X_train_,-array-like%20of%20shape%20%28n_samples%2C%20n_features%29%20or%20list%20of%20object" class="param-doc-link" style="anchor-name: --doc-link-X_train_;" rel="noreferrer" target="_blank">X_train_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-X_train_;"> X_train_: array-like of shape (n_samples, n_features) or list of object<br>
 <br>
 Feature vectors or other representations of training data (also<br>
 required for prediction).</span></a></td>
@@ -2943,14 +2928,14 @@ required for prediction).</span></a></td>
 <td>[[0.45,0.2 ,0.63,...,0.19,0.75,0.9 ], [0.69,0.34,0.41,...,0.97,0.81,0.44], [0.92,0.09,0.42,...,0.01,0.32,0.22], ..., [0.95,0.63,0.45,...,0.29,0.18,0.22], [0.2 ,0.71,0.85,...,0.35,0.45,0.31], [0.2 ,0.32,0.78,...,0.15,0.15,0.06]]</td>
 </tr>
 <tr class="default even">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=alpha_,-array-like%20of%20shape%20%28n_samples%2C%29" class="param-doc-link" style="anchor-name: --doc-link-alpha_;" rel="noreferrer" target="_blank">alpha_ <span class="param-doc-description" style="position-anchor: --doc-link-alpha_;"> alpha_: array-like of shape (n_samples,)<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=alpha_,-array-like%20of%20shape%20%28n_samples%2C%29" class="param-doc-link" style="anchor-name: --doc-link-alpha_;" rel="noreferrer" target="_blank">alpha_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-alpha_;"> alpha_: array-like of shape (n_samples,)<br>
 <br>
 Dual coefficients of training data points in kernel space.</span></a></td>
 <td class="fitted-att-type">ndarray[float64](80,)</td>
 <td>[-0. , 0.09, 0.12,..., 0.2 , 0.09, 0.09]</td>
 </tr>
 <tr class="default odd">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=kernel_,-kernel%20instance" class="param-doc-link" style="anchor-name: --doc-link-kernel_;" rel="noreferrer" target="_blank">kernel_ <span class="param-doc-description" style="position-anchor: --doc-link-kernel_;"> kernel_: kernel instance<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=kernel_,-kernel%20instance" class="param-doc-link" style="anchor-name: --doc-link-kernel_;" rel="noreferrer" target="_blank">kernel_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-kernel_;"> kernel_: kernel instance<br>
 <br>
 The kernel used for prediction. The structure of the kernel is the<br>
 same as the one passed as parameter but with optimized hyperparameters.</span></a></td>
@@ -2958,23 +2943,21 @@ same as the one passed as parameter but with optimized hyperparameters.</span></
 <td>RBF(length_sc...se_level=59.7)</td>
 </tr>
 <tr class="default even">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=log_marginal_likelihood_value_,-float" class="param-doc-link" style="anchor-name: --doc-link-log_marginal_likelihood_value_;" rel="noreferrer" target="_blank">log_marginal_likelihood_value_ <span class="param-doc-description" style="position-anchor: --doc-link-log_marginal_likelihood_value_;"> log_marginal_likelihood_value_: float<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=log_marginal_likelihood_value_,-float" class="param-doc-link" style="anchor-name: --doc-link-log_marginal_likelihood_value_;" rel="noreferrer" target="_blank">log_marginal_likelihood_value_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-log_marginal_likelihood_value_;"> log_marginal_likelihood_value_: float<br>
 <br>
 The log-marginal-likelihood of ``self.kernel_.theta``.</span></a></td>
 <td class="fitted-att-type">float64</td>
 <td>-310.8</td>
 </tr>
 <tr class="default odd">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_features_in_,-int" class="param-doc-link" style="anchor-name: --doc-link-n_features_in_;" rel="noreferrer" target="_blank">n_features_in_ <span class="param-doc-description" style="position-anchor: --doc-link-n_features_in_;"> n_features_in_: int<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=n_features_in_,-int" class="param-doc-link" style="anchor-name: --doc-link-n_features_in_;" rel="noreferrer" target="_blank">n_features_in_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-n_features_in_;"> n_features_in_: int<br>
 <br>
-Number of features seen during :term:`fit`.<br>
-<br>
-.. versionadded:: 0.24</span></a></td>
+Number of features seen during :term:`fit`.</span></a></td>
 <td class="fitted-att-type">int</td>
 <td>20</td>
 </tr>
 <tr class="default even">
-<td class="param"><a href="https://scikit-learn.org/1.9/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=y_train_,-array-like%20of%20shape%20%28n_samples%2C%29%20or%20%28n_samples%2C%20n_targets%29" class="param-doc-link" style="anchor-name: --doc-link-y_train_;" rel="noreferrer" target="_blank">y_train_ <span class="param-doc-description" style="position-anchor: --doc-link-y_train_;"> y_train_: array-like of shape (n_samples,) or (n_samples, n_targets)<br>
+<td class="param"><a href="https://scikit-learn.org/1.10/modules/generated/sklearn.gaussian_process.GaussianProcessRegressor.html#:~:text=y_train_,-array-like%20of%20shape%20%28n_samples%2C%29%20or%20%28n_samples%2C%20n_targets%29" class="param-doc-link" style="anchor-name: --doc-link-y_train_;" rel="noreferrer" target="_blank">y_train_ <span class="param-doc-description" tabindex="-1" style="position-anchor: --doc-link-y_train_;"> y_train_: array-like of shape (n_samples,) or (n_samples, n_targets)<br>
 <br>
 Target values in training data (also required for prediction).</span></a></td>
 <td class="fitted-att-type">ndarray[float64](80,)</td>
@@ -2985,7 +2968,7 @@ Target values in training data (also required for prediction).</span></a></td>
 
             </details>
         </div>
-    </div></div></div></div></div><script>/*  Authors: The scikit-learn developers
+    </div></details></div></div></div></div><script>/*  Authors: The scikit-learn developers
  SPDX-License-Identifier: BSD-3-Clause
 */
 
@@ -3065,12 +3048,15 @@ function copyFeatureNamesToClipboard(element) {
 
     navigator.clipboard.writeText(formattedText)
         .then(() => {
-            element.style.display = 'none';
-            element.parentElement.appendChild(copyMark);
+            /* Hide only the icon image: display none would remove the
+             * focused button and drop keyboard focus to the page body. */
+            element.style.backgroundImage = 'none';
+            element.appendChild(copyMark);
 
             setTimeout(() => {
                 copyMark.remove();
                 element.innerHTML = originalHTML;
+                element.style.backgroundImage = '';
                 element.style = originalStyle;
             }, 1000);
         })
@@ -3085,6 +3071,39 @@ function copyFeatureNamesToClipboard(element) {
         });
     return false;
 }
+
+/* Prevent keys pressed inside a diagram from triggering notebook actions
+ * (entering edit mode, moving the cell selection, scrolling the notebook).
+ * The listener is on `window` in the capture phase because the notebook
+ * processes its shortcuts on the document during capture, before any
+ * listener attached inside the page body would run.
+ */
+if (!window.skEstimatorKeydownGuard) {
+    window.skEstimatorKeydownGuard = true;
+    window.addEventListener('keydown', function(event) {
+        const container = event.target instanceof Element
+            ? event.target.closest('.sk-top-container') : null;
+        if (container === null) {
+            return;
+        }
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.stopPropagation();
+            /* Space only has a native action on summaries and buttons.
+             * Anywhere else its default is to scroll the notebook, which
+             * moves the focused element out of view. */
+            if (event.key === ' ' && !event.target.matches('summary, button')) {
+                event.preventDefault();
+            }
+        } else if (event.key === 'Escape') {
+            /* Step back out to the diagram itself, so the keyboard position
+             * stays inside it instead of dropping to the page body. */
+            event.target.blur();
+            container.focus();
+            event.stopPropagation();
+        }
+    }, true);
+}
+
 /**
  * Adapted from Skrub
  * https://github.com/skrub-data/skrub/blob/403466d1d5d4dc76a7ef569b3f8228db59a31dc3/skrub/_reporting/_data/templates/report.js#L789
@@ -3143,7 +3162,6 @@ function detectTheme(element) {
     // Fallback to system preference
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
-
 
 function forceTheme(elementId) {
     const estimatorElement = document.querySelector(`#${elementId}`);
@@ -3324,7 +3342,7 @@ forceTheme('sk-container-id-2');</script>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="fu">mean</span>((yhat_mean_test <span class="sc">-</span> y_test)<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 4.056211</code></pre>
+<pre><code>[1] 4.587822</code></pre>
 </div>
 </div>
 </div>
@@ -3332,7 +3350,7 @@ forceTheme('sk-container-id-2');</script>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RMSE: </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(np.mean((yhat_mean_test_2 <span class="op">-</span> y_test_2)<span class="op">**</span><span class="dv">2</span>))<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>RMSE: 2.8197</code></pre>
+<pre><code>RMSE: 3.0156</code></pre>
 </div>
 </div>
 </div>
