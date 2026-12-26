@@ -641,19 +641,19 @@ Continuous outcome was modeled as Gaussian with a leaf regression prior with 1 b
 Outcome was standardized
 The sampler was run for 10 GFR iterations, with 3 chains of 0 burn-in iterations and 1000 MCMC iterations, retaining every iteration (i.e. no thinning) 
 Summary of sigma^2 posterior: 
-3000 samples, mean = 0.883, standard deviation = 0.049, quantiles:
+3000 samples, mean = 0.874, standard deviation = 0.048, quantiles:
      2.5%       10%       25%       50%       75%       90%     97.5% 
-0.7914292 0.8210203 0.8500059 0.8812771 0.9144049 0.9462081 0.9833132 
+0.7840068 0.8135503 0.8402098 0.8732155 0.9055898 0.9347866 0.9707983 
 Summary of leaf scale posterior: 
-3000 samples, mean = 0.008, standard deviation = 0.002, quantiles:
+3000 samples, mean = 0.009, standard deviation = 0.002, quantiles:
        2.5%         10%         25%         50%         75%         90% 
-0.005529759 0.006277503 0.006949372 0.007695193 0.008686878 0.010138832 
+0.005653268 0.006407769 0.007211327 0.008109921 0.009292213 0.010826905 
       97.5% 
-0.014002819 
+0.015422325 
 Summary of in-sample posterior mean predictions: 
-1000 observations, mean = -0.064, standard deviation = 3.288, quantiles:
+1000 observations, mean = -0.065, standard deviation = 3.289, quantiles:
       2.5%        10%        25%        50%        75%        90%      97.5% 
--6.8639785 -4.9844177 -1.8362835 -0.1218646  2.0237431  4.2803459  6.5689126 </code></pre>
+-6.8698404 -4.9394944 -1.8397875 -0.1200523  2.0108969  4.2651732  6.5686488 </code></pre>
 </div>
 </div>
 </div>
@@ -923,39 +923,41 @@ outcome was standardized
 An internal propensity model was fit using stochtree::bart() in lieu of user-provided propensity scores
 The sampler was run for 10 GFR iterations, with 3 chains of 0 burn-in iterations and 1000 MCMC iterations, retaining every iteration (i.e. no thinning) 
 Summary of sigma^2 posterior: 
-3000 samples, mean = 0.943, standard deviation = 0.044, quantiles:
+3000 samples, mean = 0.951, standard deviation = 0.045, quantiles:
      2.5%       10%       25%       50%       75%       90%     97.5% 
-0.8588437 0.8884811 0.9139426 0.9420336 0.9719519 1.0011659 1.0335033 
+0.8665834 0.8955479 0.9187986 0.9485300 0.9817531 1.0104650 1.0436508 
 Summary of prognostic forest leaf scale posterior: 
 3000 samples, mean = 0.001, standard deviation = 0.000, quantiles:
         2.5%          10%          25%          50%          75%          90% 
-0.0008996121 0.0010597781 0.0012363745 0.0014497733 0.0017100992 0.0020005842 
+0.0008939814 0.0010141385 0.0011579775 0.0013508602 0.0015876896 0.0018275901 
        97.5% 
-0.0022775384 
+0.0020935052 
 Summary of adaptive coding parameters: 
-3000 samples, mean (control) = -0.347, mean (treated) = 0.790, standard deviation (control) = 0.279, standard deviation (treated) = 0.256
+3000 samples, mean (control) = -0.290, mean (treated) = 0.845, standard deviation (control) = 0.290, standard deviation (treated) = 0.276
 quantiles (control):
        2.5%         10%         25%         50%         75%         90% 
--0.95458538 -0.72945842 -0.51475306 -0.31636244 -0.15447638 -0.01870841 
+-0.93278009 -0.65842726 -0.46828612 -0.27431813 -0.09620327  0.07143577 
       97.5% 
- 0.13808823 
+ 0.22290446 
 quantiles (treated):
      2.5%       10%       25%       50%       75%       90%     97.5% 
-0.3221301 0.4757599 0.6184264 0.7854746 0.9491609 1.1111999 1.3316868 
+0.3124399 0.4956610 0.6621942 0.8349108 1.0256813 1.2015778 1.4167815 
 Summary of treatment effect intercept (tau_0) posterior: 
-3000 samples, mean = 0.008, standard deviation = 0.871, quantiles:
-      2.5%        10%        25%        50%        75%        90%      97.5% 
--2.0742951 -1.4769191 -0.3938350  0.1265189  0.6119482  0.9915483  1.4532933 
+3000 samples, mean = -0.081, standard deviation = 0.586, quantiles:
+       2.5%         10%         25%         50%         75%         90% 
+-1.34366143 -0.92667595 -0.47807087  0.01676814  0.29777479  0.65304195 
+      97.5% 
+ 0.91415315 
 Summary of in-sample posterior mean predictions: 
-1000 observations, mean = 3.487, standard deviation = 0.944, quantiles:
+1000 observations, mean = 3.487, standard deviation = 0.943, quantiles:
     2.5%      10%      25%      50%      75%      90%    97.5% 
-1.694780 2.260561 2.812725 3.481396 4.126954 4.725998 5.434094 
+1.704821 2.281611 2.818406 3.481596 4.142330 4.724120 5.416170 
 Summary of in-sample posterior mean CATEs: 
-1000 observations, mean = 0.074, standard deviation = 0.526, quantiles:
+1000 observations, mean = 0.080, standard deviation = 0.526, quantiles:
         2.5%          10%          25%          50%          75%          90% 
--0.746507281 -0.566067807 -0.388038629 -0.007818422  0.575215177  0.788900358 
+-0.738262551 -0.561792893 -0.387391588  0.004563678  0.593441892  0.790774603 
        97.5% 
- 0.919295410 </code></pre>
+ 0.913692055 </code></pre>
 </div>
 </div>
 </div>
